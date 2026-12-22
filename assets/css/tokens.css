@@ -1,0 +1,179 @@
+/* tokens.css: los tokens de DESINGPOLAR (colors_and_type.css). Al final, los cuatro grupos del ER. */
+@font-face { font-family: "Raleway"; src: url("../fonts/Raleway.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root {
+  /* ─── PRIMARY PALETTE (brand book) ─────────────────────────────────────── */
+  --navy-900: #00264D;        /* Azul Oscuro — chrome, headers, modal bands */
+  --white:    #FFFFFF;
+  --blue-500: #3E82E7;        /* Azul Claro / Celeste — links, labels, focus */
+
+  /* Tonal extensions of navy (for hover, pressed, alt chrome) */
+  --navy-950: #001A36;
+  --navy-800: #0A3866;
+  --navy-700: #134A82;
+
+  /* Tonal extensions of brand blue (system-level) */
+  --blue-700: #2563CC;
+  --blue-600: #3071D6;
+  --blue-400: #5E97EC;
+  --blue-300: #8CB5F2;
+  --blue-100: #DCE9FB;
+  --blue-50:  #EEF4FE;
+
+  /* ─── SECONDARY PALETTE (brand book) ───────────────────────────────────── */
+  --red-500:    #F53F5B;      /* Rojo — destructive, error */
+  --red-600:    #D32B47;
+  --red-100:    #FDE0E5;
+  --red-50:     #FEF1F3;
+
+  --green-500:  #B6BF00;      /* Verde — success (lime-leaning, careful) */
+  --green-600:  #98A100;
+  --green-100:  #F0F2BF;
+  --green-50:   #F8F9E0;
+
+  --yellow-500: #FFA100;      /* Amarillo — warning */
+  --yellow-600: #D88800;
+  --yellow-100: #FFE7BF;
+  --yellow-50:  #FFF4E0;
+
+  --gray-500:   #999999;      /* Gris — disabled text, em-dash */
+  --gray-400:   #B5B5B5;
+  --gray-300:   #D0D0D0;
+  --gray-700:   #6B6B6B;
+
+  /* ─── NEUTRALS — slate ramp (system extension, not in book) ───────────── */
+  --slate-50:   #F5F7FA;      /* App canvas background */
+  --slate-100:  #EEF2F7;      /* Card alt bg, info panels */
+  --slate-200:  #E1E7F0;      /* Borders, dividers */
+  --slate-300:  #C7D2E0;      /* Input borders, disabled chrome */
+  --slate-400:  #8A99B0;      /* Secondary text on light */
+  --slate-500:  #5C6B83;
+  --slate-600:  #475569;
+  --slate-700:  #3D4F66;      /* Body on light */
+  --slate-900:  #1B2536;
+
+  /* ─── SEMANTIC TOKENS ──────────────────────────────────────────────────── */
+  /* Surfaces */
+  --surface-app:        var(--slate-50);
+  --surface-card:       var(--white);
+  --surface-card-alt:   var(--slate-100);
+  --surface-chrome:     var(--navy-900);
+  --surface-chrome-fg:  var(--white);
+
+  /* Text */
+  --fg-1:               var(--navy-900);     /* strongest body / headings */
+  --fg-2:               var(--slate-700);    /* default body */
+  --fg-3:               var(--slate-400);    /* secondary / meta */
+  --fg-disabled:        var(--gray-500);
+  --fg-on-dark:         var(--white);
+  --fg-accent:          var(--blue-500);     /* links + section labels */
+
+  /* Borders */
+  --border-default:     var(--slate-200);
+  --border-strong:      var(--slate-300);
+  --border-focus:       var(--blue-500);
+
+  /* Status */
+  --status-success:     var(--green-600);    /* darkened for contrast */
+  --status-success-bg:  var(--green-50);
+  --status-warning:     var(--yellow-600);
+  --status-warning-bg:  var(--yellow-50);
+  --status-error:       var(--red-500);
+  --status-error-bg:    var(--red-50);
+  --status-info:        var(--blue-500);
+  --status-info-bg:     var(--blue-50);
+
+  /* ─── TYPE ─────────────────────────────────────────────────────────────── */
+  --font-sans: 'Raleway', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'JetBrains Mono', SFMono-Regular, Consolas, monospace;
+
+  /* Sizes (brand book) */
+  --fs-h1: 60px;
+  --fs-h2: 52px;
+  --fs-h3: 47px;
+  --fs-h4: 42px;
+  --fs-h5: 36px;
+  --fs-h6: 31px;
+  --fs-body-l:  18px;
+  --fs-body-m:  16px;
+  --fs-body-s:  14px;
+  --fs-body-xs: 12px;
+  --fs-btn-l:  18px;
+  --fs-btn-m:  16px;
+  --fs-btn-s:  14px;
+
+  /* Line heights */
+  --lh-tight:  1.15;   /* headings */
+  --lh-snug:   1.3;
+  --lh-normal: 1.5;    /* body */
+  --lh-loose:  1.7;
+
+  /* Weights */
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-semi:    600;
+  --fw-bold:    700;
+  --fw-extra:   800;
+
+  /* Letter spacing */
+  --tracking-label: 0.08em;   /* for ALL-CAPS section/field labels */
+  --tracking-tight: -0.01em;
+
+  /* ─── SPACING (8-px base) ──────────────────────────────────────────────── */
+  --space-0:  0;
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-7:  28px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  /* ─── RADII ────────────────────────────────────────────────────────────── */
+  --radius-sm:   6px;
+  --radius-md:   8px;        /* buttons, chips */
+  --radius-lg:   10px;       /* cards, inputs */
+  --radius-xl:   14px;       /* modals */
+  --radius-pill: 999px;      /* tag chips */
+
+  /* ─── SHADOWS ──────────────────────────────────────────────────────────── */
+  --shadow-sm:    0 1px 2px rgba(0, 38, 77, 0.06);
+  --shadow-md:    0 6px 18px rgba(0, 38, 77, 0.08);
+  --shadow-lg:    0 20px 50px rgba(0, 38, 77, 0.18);
+  --shadow-focus: 0 0 0 3px rgba(62, 130, 231, 0.25);
+
+  /* ─── LAYOUT ───────────────────────────────────────────────────────────── */
+  --header-height:        64px;
+  --sidebar-width:        240px;
+  --sidebar-width-collapsed: 64px;
+  --page-gutter:          32px;
+  --content-max:          1440px;
+
+  /* ─── MOTION ───────────────────────────────────────────────────────────── */
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-micro: 120ms;
+  --dur-fast:  180ms;
+  --dur-base:  240ms;
+
+  /* ─── Z-INDEX ──────────────────────────────────────────────────────────── */
+  --z-sidebar: 40;
+  --z-header:  50;
+  --z-drawer:  90;
+  --z-scrim:   100;
+  --z-modal:   101;
+  --z-toast:   200;
+}
+
+:root {
+  /* Cada grupo del modelo toma un color de la marca: 1 navy, 2 celeste, 3 amarillo, 4 verde. */
+  --tono-1: var(--navy-700);   --lav-1: var(--slate-200);
+  --tono-2: var(--blue-500);   --lav-2: var(--blue-100);
+  --tono-3: var(--yellow-500); --lav-3: var(--yellow-100);
+  --tono-4: var(--green-500);  --lav-4: var(--green-100);
+}
