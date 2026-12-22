@@ -1,0 +1,117 @@
+{
+  "decisiones": [
+    {
+      "tema": "Roles",
+      "titulo": "Las gerencias se vuelven roles",
+      "texto": "`usuario_roles` da varios roles a un mismo usuario y `gestor_marcas` dice qué marcas lleva cada gestor. Medios y Difusión no son organizaciones.",
+      "tablas": [
+        "usuario_roles",
+        "gestor_marcas"
+      ]
+    },
+    {
+      "tema": "Solicitudes",
+      "titulo": "Una solicitud por necesidad",
+      "texto": "La marca arma un brief y cada necesidad marcada crea una solicitud. `necesidad_roles` es la tabla de enrutamiento.",
+      "tablas": [
+        "briefs",
+        "solicitudes",
+        "necesidad_roles"
+      ]
+    },
+    {
+      "tema": "Listas",
+      "titulo": "Listas con partes y aprobaciones",
+      "texto": "Evento y gifting tienen dos pestañas en `lista_partes`. Cada decisión de la marca queda en `aprobaciones`. Los datos contables no se guardan, le llegan por correo al gestor.",
+      "tablas": [
+        "lista_partes",
+        "aprobaciones"
+      ]
+    },
+    {
+      "tema": "Personas y marcas",
+      "titulo": "Dos caminos de la persona a la marca",
+      "texto": "`contratos` es el vínculo formal y nace al activar una lista de pauta paga. `colaboraciones_marca` es lo que PR escribe a mano, sin contrato, aunque la marca no sea de Empresas Polar.",
+      "tablas": [
+        "contratos",
+        "colaboraciones_marca"
+      ]
+    },
+    {
+      "tema": "Medios contratados",
+      "titulo": "Cuatro fechas, motivos y testigos",
+      "texto": "Solicitud, activación, montaje y fin van por ítem. Motivos y testigos guardan su historial.",
+      "tablas": [
+        "wishlist_items",
+        "motivos",
+        "testigos"
+      ]
+    }
+  ],
+  "fases": [
+    {
+      "tema": "Identificadores",
+      "fase1": "uuid v4",
+      "fase2": "uuid también. Ya está en el diagrama."
+    },
+    {
+      "tema": "Nombres",
+      "fase1": "Inglés",
+      "fase2": "Español, por decisión. Conviene anotarlo en los estándares de base de datos."
+    },
+    {
+      "tema": "Auditoría y borrado",
+      "fase1": "`created_at`, `updated_at` y `deleted_at` en todas",
+      "fase2": "Falta sumarlas a todas las tablas al construir. `activo` y `hasta` tienen otro sentido y se quedan."
+    },
+    {
+      "tema": "Acceso",
+      "fase1": "Un grupo de permisos por usuario; RLS por organización",
+      "fase2": "Varios roles por usuario. Los gestores ven y hacen todo, menos precios y tarifas, que solo ve el gestor de medios. Las marcas y los proveedores siguen filtrados por organización."
+    },
+    {
+      "tema": "Archivos",
+      "fase1": "Buckets de Supabase Storage",
+      "fase2": "`archivo_url` y la `url` de los adjuntos van a un bucket."
+    },
+    {
+      "tema": "Ubicación",
+      "fase1": "`state` y `territory` escritos en `provider_media`",
+      "fase2": "Catálogo de ubicaciones y territorios. Conviene que el catálogo externo lo use también."
+    }
+  ],
+  "preguntas": [
+    {
+      "titulo": "¿Los flights aplican también al catálogo externo?",
+      "texto": "Una valla se compra por meses. Flights, líneas y tramos hoy solo tienen sentido en radio y TV.",
+      "tablas": [
+        "flights",
+        "lineas",
+        "tramos"
+      ]
+    },
+    {
+      "titulo": "¿El precio de radio y TV se guarda como total?",
+      "texto": "El modelo asume que `agreed_price_usd` lleva el total del ítem y que `lineas.precio` es por spot.",
+      "tablas": [
+        "wishlist_items",
+        "lineas"
+      ]
+    },
+    {
+      "titulo": "¿Qué estado tiene una solicitud con varias listas?",
+      "texto": "Es una pregunta abierta del documento de descubrimiento. El modelo lo soporta de cualquier forma, porque el estado se calcula desde `solicitud_eventos`.",
+      "tablas": [
+        "solicitudes",
+        "solicitud_eventos"
+      ]
+    },
+    {
+      "titulo": "¿A quién le llega el correo con los datos contables?",
+      "texto": "Al gestor que lleva la marca, al superadministrador o a ambos. Queda registrado en `envios`, con el tipo datos contables.",
+      "tablas": [
+        "envios"
+      ]
+    }
+  ]
+}

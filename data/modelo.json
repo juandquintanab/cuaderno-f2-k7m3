@@ -1,0 +1,1056 @@
+{
+  "bandas": [
+    {"id":"fase1","nombre":"Acceso, catálogo y wishlists","texto":"La base que ya está en producción. La fase 2 la amplía sin perder nada: agrega roles por gestor y convierte la wishlist en el plan de medios."},
+    {"id":"pedidos","nombre":"Solicitudes, pauta y medios","texto":"La marca arma un brief y cada necesidad crea una solicitud. De ahí salen la pauta, los motivos, los testigos y el tarifario de radio y TV."},
+    {"id":"personas","nombre":"Personas y sus roles","texto":"Un solo núcleo de persona. Periodista, locutor e influencer son perfiles que se le suman, y una misma persona puede tener los tres."},
+    {"id":"marcas","nombre":"Marcas, listas y correos","texto":"Los negocios agrupan marcas y las marcas tienen campañas. Las listas de convocatoria y gifting salen por correo y el envío queda registrado."}
+  ],
+  "modulos": [
+    {"id":"acceso","banda":"fase1","nombre":"Acceso y roles","descripcion":"Usuarios, organizaciones, roles y gestores"},
+    {"id":"catalogo-externo","banda":"fase1","nombre":"Catálogo externo","descripcion":"Lo que suben los proveedores"},
+    {"id":"wishlists","banda":"fase1","nombre":"Wishlists y planes","descripcion":"Ampliada en fase 2"},
+    {"id":"solicitudes","banda":"pedidos","nombre":"Briefs y solicitudes","descripcion":"Brief, necesidades, enrutamiento y aprobaciones"},
+    {"id":"pauta","banda":"pedidos","nombre":"Pauta y contratados","descripcion":"Flights, motivos y testigos"},
+    {"id":"catalogo-interno","banda":"pedidos","nombre":"Catálogo interno","descripcion":"Tarifario de radio y TV"},
+    {"id":"medios","banda":"pedidos","nombre":"Medios y espacios","descripcion":"Circuitos y quién los vende"},
+    {"id":"personas","banda":"personas","nombre":"Personas","descripcion":"Contacto, redes y temas"},
+    {"id":"periodista","banda":"personas","nombre":"Periodista","descripcion":"Prensa y tipos de PR"},
+    {"id":"locutor","banda":"personas","nombre":"Locutor","descripcion":"Tarifas por programa"},
+    {"id":"influencer","banda":"personas","nombre":"Influencer","descripcion":"Media kits y audiencia"},
+    {"id":"contratos","banda":"personas","nombre":"Contratos de influencers","descripcion":"Precontratos, contratos y entregables"},
+    {"id":"marcas","banda":"marcas","nombre":"Marcas y negocios","descripcion":"Campañas incluidas"},
+    {"id":"listas","banda":"marcas","nombre":"Listas","descripcion":"Convocatorias y gifting"},
+    {"id":"correos","banda":"marcas","nombre":"Correos","descripcion":"Envíos y plantillas"}
+  ],
+  "entidades": [
+    {"nombre":"users","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Usuarios autenticados, asignados a un portal y a una o varias organizaciones.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"auth_user_id","tipo":"uuid","descripcion":"Cuenta en Supabase Auth"},
+      {"nombre":"email","tipo":"texto","descripcion":"Correo de acceso"},
+      {"nombre":"first_name","tipo":"texto","descripcion":"Nombre"},
+      {"nombre":"last_name","tipo":"texto","descripcion":"Apellido"},
+      {"nombre":"phone","tipo":"texto","descripcion":"Teléfono"},
+      {"nombre":"photo_url","tipo":"texto","descripcion":"Foto, en el bucket user-photos"},
+      {"nombre":"allowed_portal","tipo":"texto","descripcion":"Portal al que entra"},
+      {"nombre":"status","tipo":"texto","descripcion":"Estado de la cuenta"},
+      {"nombre":"last_login_at","tipo":"fecha-hora","descripcion":"Último ingreso"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"roles","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Superadministrador, los cuatro gestores (medios, influencers, difusión y estrategia), Gerente, Usuario y Pasante de marca, proveedor e influencer. Un usuario puede tener varios.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"name","tipo":"texto","descripcion":"Nombre del rol"},
+      {"nombre":"allowed_portals","tipo":"lista","descripcion":"Portales donde aplica: Media, Marca o Proveedor"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"role_permissions","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Qué permisos tiene cada rol.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"role_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a roles.id"},
+      {"nombre":"permission_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a permissions.id"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"permissions","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Permisos granulares que revisa cada Edge Function.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"key","tipo":"texto","descripcion":"Clave del permiso"},
+      {"nombre":"description","tipo":"texto","descripcion":"Qué permite"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"usuario_roles","modulo":"acceso","fase":2,"origen":"Nueva","descripcion":"Los roles de cada usuario. Un gestor puede tener varios; el rol decide qué avisos le llegan y a quién se enruta cada solicitud.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"user_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"role_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a roles.id"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"}
+    ]},
+    {"nombre":"gestor_marcas","modulo":"acceso","fase":2,"origen":"Nueva","descripcion":"Las marcas que lleva cada gestor. Reemplaza al organigrama: con esto NODO sabe a quién avisar.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"user_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"}
+    ]},
+    {"nombre":"user_organizations","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"A qué organizaciones pertenece cada usuario: su marca o su proveedor. Los gestores no tienen organización.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"user_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"organization_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"organizations","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Proveedores y marcas. Cada marca es una organización.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"name","tipo":"texto","descripcion":"Nombre"},
+      {"nombre":"type","tipo":"texto","descripcion":"proveedor o marca"},
+      {"nombre":"rif","tipo":"texto","descripcion":"Registro fiscal"},
+      {"nombre":"status","tipo":"texto","descripcion":"Estado"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"chat_messages","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Historial del asistente de IA.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"user_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"role","tipo":"texto","descripcion":"Quién habla: usuario o asistente"},
+      {"nombre":"content","tipo":"texto","descripcion":"Mensaje"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"notifications","modulo":"acceso","fase":1,"origen":"NODO fase 1","descripcion":"Notificaciones dentro de la aplicación.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"user_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"type","tipo":"texto","descripcion":"Tipo de aviso"},
+      {"nombre":"payload","tipo":"JSON","descripcion":"Datos del aviso"},
+      {"nombre":"read_at","tipo":"fecha-hora","descripcion":"Cuándo se leyó"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"provider_media","modulo":"catalogo-externo","fase":1,"origen":"NODO fase 1","descripcion":"Catálogo externo: lo que suben los proveedores, como vallas, camiones y pantallas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"provider_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id"},
+      {"nombre":"category_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a media_categories.id"},
+      {"nombre":"title","tipo":"texto","descripcion":"Título"},
+      {"nombre":"description","tipo":"texto","descripcion":"Descripción"},
+      {"nombre":"status","tipo":"texto","descripcion":"Estado"},
+      {"nombre":"price_usd","tipo":"decimal","descripcion":"Precio en USD"},
+      {"nombre":"lat","tipo":"decimal","descripcion":"Latitud"},
+      {"nombre":"lng","tipo":"decimal","descripcion":"Longitud"},
+      {"nombre":"state","tipo":"texto","descripcion":"Estado del país, escrito"},
+      {"nombre":"territory","tipo":"texto","descripcion":"Territorio, escrito"},
+      {"nombre":"form_data","tipo":"JSON","descripcion":"Campos propios de cada categoría"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"media_categories","modulo":"catalogo-externo","fase":1,"origen":"NODO fase 1","descripcion":"Categorías del catálogo externo, en árbol.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"parent_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a media_categories.id"},
+      {"nombre":"name","tipo":"texto","descripcion":"Nombre"},
+      {"nombre":"slug","tipo":"texto","descripcion":"Nombre corto para URL"},
+      {"nombre":"testigo_trimestral","tipo":"booleano","descripcion":"Pide testigo cada 3 meses: vallas, aficheras, banderolas, publitrucks, publibuses, chupetas y kioscos","nuevo":true},
+      {"nombre":"aviso_motivo","tipo":"booleano","descripcion":"Avisa al gestor cuando el motivo cumple 8 meses","nuevo":true},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"provider_media_bonuses","modulo":"catalogo-externo","fase":1,"origen":"NODO fase 1","descripcion":"Bonificaciones que ofrece el proveedor por un medio.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"provider_media_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a provider_media.id"},
+      {"nombre":"description","tipo":"texto","descripcion":"Qué ofrece"},
+      {"nombre":"conditions","tipo":"texto","descripcion":"Condiciones"},
+      {"nombre":"estimated_value_usd","tipo":"decimal","descripcion":"Valor estimado en USD"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"media_waitlist","modulo":"catalogo-externo","fase":1,"origen":"NODO fase 1","descripcion":"Cola de marcas en espera de un medio ocupado.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"media_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a provider_media.id"},
+      {"nombre":"brand_organization_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id"},
+      {"nombre":"status","tipo":"texto","descripcion":"Estado"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"media_requests","modulo":"catalogo-externo","fase":1,"origen":"NODO fase 1","descripcion":"Pedidos de marcas por medios que aún no están en el catálogo.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"brand_organization_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id"},
+      {"nombre":"description","tipo":"texto","descripcion":"Qué buscan"},
+      {"nombre":"zone","tipo":"texto","descripcion":"Zona"},
+      {"nombre":"budget_usd","tipo":"decimal","descripcion":"Presupuesto en USD"},
+      {"nombre":"status","tipo":"texto","descripcion":"Estado"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"provider_ratings","modulo":"catalogo-externo","fase":1,"origen":"NODO fase 1","descripcion":"Calificación a un proveedor al cerrar una wishlist.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"provider_organization_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id"},
+      {"nombre":"wishlist_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlists.id"},
+      {"nombre":"negotiation_openness","tipo":"entero","descripcion":"Apertura a negociar"},
+      {"nombre":"transparency","tipo":"entero","descripcion":"Transparencia"},
+      {"nombre":"performance_response_time","tipo":"entero","descripcion":"Tiempo de respuesta"},
+      {"nombre":"comment","tipo":"texto","descripcion":"Comentario"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"wishlists","modulo":"wishlists","fase":1,"origen":"NODO fase 1","descripcion":"Wishlist o plan de medios: lo mismo, según quién lo arma. La marca crea la wishlist; el gestor crea el plan y se lo recomienda.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"brand_organization_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id"},
+      {"nombre":"campana_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campanas.id; vacío si no es parte de una campaña. Su marca debe coincidir","nuevo":true},
+      {"nombre":"solicitud_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a solicitudes.id","nuevo":true},
+      {"nombre":"creado_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id; quién la armó, marca o gestor","nuevo":true},
+      {"nombre":"origen","tipo":"texto","descripcion":"marca o gestor","nuevo":true},
+      {"nombre":"name","tipo":"texto","descripcion":"Nombre"},
+      {"nombre":"status","tipo":"texto","descripcion":"borrador, enviada, aprobada, activa"},
+      {"nombre":"modalidad","tipo":"texto","descripcion":"Tipo de medio de la lista: radio, TV, exterior…","nuevo":true},
+      {"nombre":"inicio","tipo":"fecha","descripcion":"Primer día","nuevo":true},
+      {"nombre":"fin","tipo":"fecha","descripcion":"Último día","nuevo":true},
+      {"nombre":"aire","tipo":"texto","descripcion":"activo o pausado","nuevo":true},
+      {"nombre":"pausas","tipo":"JSON","descripcion":"Lista de pausas","nuevo":true},
+      {"nombre":"version","tipo":"texto","descripcion":"Versión","nuevo":true},
+      {"nombre":"aprobaciones","tipo":"texto","descripcion":"Registro de aprobaciones","nuevo":true},
+      {"nombre":"submitted_at","tipo":"fecha-hora","descripcion":"Cuándo se envió"},
+      {"nombre":"activada_at","tipo":"fecha-hora","descripcion":"Cuándo el gestor activó la lista; ahí nacen las contrataciones","nuevo":true},
+      {"nombre":"closed_at","tipo":"fecha-hora","descripcion":"Cuándo se cerró"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"wishlist_items","modulo":"wishlists","fase":1,"origen":"NODO fase 1","descripcion":"Cada cosa que se compra en una wishlist o plan: un medio del catálogo externo o un producto del interno.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"wishlist_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlists.id"},
+      {"nombre":"media_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a provider_media.id; lleno si es del catálogo externo"},
+      {"nombre":"producto_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a productos.id; lleno si es del catálogo interno. Uno de los dos, nunca ambos","nuevo":true},
+      {"nombre":"contract_months","tipo":"entero","descripcion":"Meses de contrato"},
+      {"nombre":"agreed_price_usd","tipo":"decimal","descripcion":"Precio acordado en USD; en radio y TV, el total de la línea"},
+      {"nombre":"fecha_solicitud","tipo":"fecha","descripcion":"Se llena sola cuando llega la solicitud","nuevo":true},
+      {"nombre":"fecha_activacion","tipo":"fecha","descripcion":"Se llena sola cuando el gestor activa la lista","nuevo":true},
+      {"nombre":"fecha_montaje","tipo":"fecha","descripcion":"Se escribe a mano cuando el medio ya está montado","nuevo":true},
+      {"nombre":"fecha_fin","tipo":"fecha","descripcion":"Sale de la duración; si se renueva, se extiende","nuevo":true},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"wishlist_item_bonuses","modulo":"wishlists","fase":1,"origen":"NODO fase 1","descripcion":"Bonificaciones de cada medio en la propuesta, del proveedor o agregadas por Medios.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"wishlist_item_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlist_items.id"},
+      {"nombre":"source","tipo":"texto","descripcion":"proveedor o Medios"},
+      {"nombre":"description","tipo":"texto","descripcion":"Qué incluye"},
+      {"nombre":"estimated_value_usd","tipo":"decimal","descripcion":"Valor estimado en USD"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"admin_proposal_price_history","modulo":"wishlists","fase":1,"origen":"NODO fase 1","descripcion":"Cambios de precio que hace Medios en una propuesta.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"wishlist_item_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlist_items.id"},
+      {"nombre":"old_price","tipo":"decimal","descripcion":"Precio anterior"},
+      {"nombre":"new_price","tipo":"decimal","descripcion":"Precio nuevo"},
+      {"nombre":"changed_by","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"changed_at","tipo":"fecha-hora","descripcion":"Cuándo cambió"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico"}
+    ]},
+    {"nombre":"necesidades","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Las ocho necesidades que se marcan en un brief. Tabla maestra.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Influencers, medios tradicionales, medios digitales, convocatoria de evento, gifting, rueda de prensa, gira de medios, nota de prensa"},
+      {"nombre":"bloque","tipo":"texto","descripcion":"pauta paga o PR"},
+      {"nombre":"lleva_lista","tipo":"booleano","descripcion":"Falso en medios digitales"}
+    ]},
+    {"nombre":"necesidad_roles","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"La regla de enrutamiento: qué gestores reciben cada necesidad. Estrategia se entera de todas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"necesidad_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a necesidades.id"},
+      {"nombre":"role_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a roles.id"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"atiende o se entera"}
+    ]},
+    {"nombre":"preguntas_brief","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Preguntas de cada necesidad. Las edita el superadministrador.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"necesidad_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a necesidades.id"},
+      {"nombre":"texto","tipo":"texto","descripcion":"La pregunta"},
+      {"nombre":"tipo_respuesta","tipo":"texto","descripcion":"texto, número, fecha, opción…"},
+      {"nombre":"obligatoria","tipo":"booleano","descripcion":"Si hay que responderla"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición"}
+    ]},
+    {"nombre":"briefs","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Lo que arma la marca, con o sin campaña. Se guarda como borrador y se retoma. Solo lo envían el Usuario y el Gerente.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id"},
+      {"nombre":"campana_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campanas.id"},
+      {"nombre":"creado_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"enviado_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"estado","tipo":"texto","descripcion":"borrador o enviado"},
+      {"nombre":"enviado_at","tipo":"fecha-hora","descripcion":"Cuándo se envió"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"solicitud_archivos","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Archivos de una solicitud, como el texto de una nota de prensa.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"solicitud_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a solicitudes.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre del archivo"},
+      {"nombre":"url","tipo":"texto","descripcion":"Archivo en Storage"},
+      {"nombre":"subido_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"}
+    ]},
+    {"nombre":"solicitudes","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Una por cada necesidad marcada en el brief. Le llega a los gestores de ese tipo que llevan la marca.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"codigo","tipo":"texto","descripcion":"SOL-0001"},
+      {"nombre":"brief_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a briefs.id"},
+      {"nombre":"necesidad_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a necesidades.id"},
+      {"nombre":"ubicacion_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a ubicaciones.id"},
+      {"nombre":"estado","tipo":"texto","descripcion":"nueva, en revisión, en proceso, por aprobar, aprobada, en curso, cerrada…"},
+      {"nombre":"inicio","tipo":"fecha","descripcion":"Debe caer dentro de la campaña"},
+      {"nombre":"fin","tipo":"fecha","descripcion":"Debe caer dentro de la campaña"},
+      {"nombre":"tipo_nota","tipo":"texto","descripcion":"Solo nota de prensa: prensa, enfoque o las dos"},
+      {"nombre":"cerrada_at","tipo":"fecha-hora","descripcion":"Cuándo se cerró"},
+      {"nombre":"comentario_cierre","tipo":"texto","descripcion":"Por qué se cerró"}
+    ]},
+    {"nombre":"respuestas_brief","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Las respuestas de la marca a cada pregunta.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"solicitud_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a solicitudes.id"},
+      {"nombre":"pregunta_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a preguntas_brief.id"},
+      {"nombre":"valor","tipo":"texto","descripcion":"La respuesta"}
+    ]},
+    {"nombre":"solicitud_eventos","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Historial de estados y comentarios. Lo que ve cada actor se calcula a partir de aquí.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"solicitud_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a solicitudes.id"},
+      {"nombre":"usuario_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"estado","tipo":"texto","descripcion":"Estado al que pasó"},
+      {"nombre":"comentario","tipo":"texto","descripcion":"Por qué se devolvió o se cerró"},
+      {"nombre":"fecha","tipo":"fecha-hora","descripcion":"Cuándo pasó"}
+    ]},
+    {"nombre":"aprobaciones","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Cada decisión de la marca sobre una lista o wishlist. Los datos contables no se guardan: la marca los escribe al aprobar y le llegan por correo al gestor.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"wishlist_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlists.id"},
+      {"nombre":"lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a listas.id"},
+      {"nombre":"usuario_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"decision","tipo":"texto","descripcion":"aprueba o pide cambios"},
+      {"nombre":"comentario","tipo":"texto","descripcion":"Qué cambiar"},
+      {"nombre":"fecha","tipo":"fecha-hora","descripcion":"Cuándo decidió"}
+    ]},
+    {"nombre":"campana_territorios","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Dónde corre cada campaña. Lo que se pide en ella debe caer en esos territorios.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"campana_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campanas.id"},
+      {"nombre":"territorio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a territorios.id"}
+    ]},
+    {"nombre":"lista_partes","modulo":"solicitudes","fase":2,"origen":"Nueva","descripcion":"Las pestañas de una lista de evento o gifting: periodistas de Difusión e influencers. La lista sale cuando las dos están listas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a listas.id"},
+      {"nombre":"role_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a roles.id"},
+      {"nombre":"estado","tipo":"texto","descripcion":"sin crear, lista o reabierta"},
+      {"nombre":"comentario_marca","tipo":"texto","descripcion":"Cambios que pidió la marca en esta pestaña"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"lineas","modulo":"pauta","fase":2,"origen":"Detalle de pauta","descripcion":"Detalle de pauta de un ítem del catálogo interno: spots, horario, días. Uno a uno con wishlist_items.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"wishlist_item_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlist_items.id; no se repite"},
+      {"nombre":"precio","tipo":"decimal","descripcion":"Precio por spot cuando modo_precio es spot; el total va en wishlist_items"},
+      {"nombre":"modo_precio","tipo":"texto","descripcion":"spot o total"},
+      {"nombre":"duracion","tipo":"entero","descripcion":"Segundos del spot en este plan"},
+      {"nombre":"dias_emision","tipo":"lista","descripcion":"Días en que se emite"},
+      {"nombre":"menciones_por_emision","tipo":"entero","descripcion":"Menciones en cada emisión"},
+      {"nombre":"horario","tipo":"texto","descripcion":"Franja horaria acordada"},
+      {"nombre":"nota","tipo":"texto","descripcion":"Comentario libre"},
+      {"nombre":"distribucion","tipo":"texto","descripcion":"Distribución de la pauta; aún sin uso"},
+      {"nombre":"distribucion_manual","tipo":"texto","descripcion":"Distribución ajustada a mano; aún sin uso"},
+      {"nombre":"original","tipo":"JSON","descripcion":"Foto del producto al agregarlo: medio, espacio, comercializadora, cobertura y horario"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición en que se muestra"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"flights","modulo":"pauta","fase":2,"origen":"Del Armador","descripcion":"Período en que se divide una wishlist o plan.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"wishlist_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlists.id"},
+      {"nombre":"numero","tipo":"entero","descripcion":"Número dentro del plan"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre opcional"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Primer día"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Último día"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"tramos","modulo":"pauta","fase":2,"origen":"Del Armador, con flight","descripcion":"Rango de fechas y frecuencia con que sale una línea.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"flight_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a flights.id; vacío si el plan no usa flights"},
+      {"nombre":"linea_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a lineas.id"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Primer día"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Último día"},
+      {"nombre":"dias","tipo":"lista","descripcion":"Días de la semana, de 0 a 6"},
+      {"nombre":"spots_dia","tipo":"entero","descripcion":"Spots por día"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"documentos","modulo":"pauta","fase":2,"origen":"Del Armador","descripcion":"Factura y orden de compra por wishlist, flight y comercializadora.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"wishlist_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlists.id"},
+      {"nombre":"flight_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a flights.id"},
+      {"nombre":"comercializadora_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a comercializadoras.id; la que factura. Reemplaza el nombre escrito como texto"},
+      {"nombre":"factura","tipo":"texto","descripcion":"Número de factura"},
+      {"nombre":"orden_compra","tipo":"texto","descripcion":"Número de orden de compra"},
+      {"nombre":"mes","tipo":"texto","descripcion":"Mes que cubre"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"motivos","modulo":"pauta","fase":2,"origen":"Nueva","descripcion":"El arte que se ve en un medio contratado. Lo carga el gestor; al cargar uno nuevo, el anterior pasa al historial.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"wishlist_item_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlist_items.id"},
+      {"nombre":"campana_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campanas.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre del motivo"},
+      {"nombre":"archivo_url","tipo":"texto","descripcion":"Archivo en Storage"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Desde cuándo se ve"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Vacío si es el actual"},
+      {"nombre":"cargado_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"}
+    ]},
+    {"nombre":"testigos","modulo":"pauta","fase":2,"origen":"Nueva","descripcion":"La prueba de que el motivo está montado. La carga el proveedor; NODO pide la inicial y, en exteriores, una cada 3 meses.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"wishlist_item_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlist_items.id"},
+      {"nombre":"motivo_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a motivos.id"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"inicial o trimestral"},
+      {"nombre":"fecha","tipo":"fecha","descripcion":"Cuándo se tomó"},
+      {"nombre":"archivo_url","tipo":"texto","descripcion":"Fotos o certificado"},
+      {"nombre":"cargado_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"}
+    ]},
+    {"nombre":"productos","modulo":"catalogo-interno","fase":2,"origen":"Catálogo interno","descripcion":"Catálogo interno: el tarifario de radio y TV que carga el equipo de Medios. No lo suben los proveedores.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"espacio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a espacios.id; vacío en pauta rotativa, que no va atada a un programa"},
+      {"nombre":"medio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id; si hay espacio, ese par debe existir en espacio_medios"},
+      {"nombre":"comercializadora_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a comercializadoras.id; con quién se pauta. Debe ser una de las que venden ese medio"},
+      {"nombre":"creado_por","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id; usuario de Medios que lo cargó"},
+      {"nombre":"modalidad","tipo":"texto","descripcion":"radio_rotativa, radio_programa o tv_rotativa"},
+      {"nombre":"cobertura","tipo":"texto","descripcion":"Alcance de esta oferta"},
+      {"nombre":"duracion","tipo":"entero","descripcion":"Segundos del spot"},
+      {"nombre":"dias_emision","tipo":"lista","descripcion":"Días en que se emite"},
+      {"nombre":"menciones_por_emision","tipo":"entero","descripcion":"Menciones en cada emisión"},
+      {"nombre":"horario","tipo":"texto","descripcion":"Franja horaria"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"precios","modulo":"catalogo-interno","fase":2,"origen":"Del Armador","descripcion":"Historial de tarifas de cada producto. El precio vigente es el que no tiene fecha hasta.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"producto_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a productos.id"},
+      {"nombre":"precio","tipo":"decimal","descripcion":"Tarifa"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Inicio de la vigencia"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Fin de la vigencia; vacío si es la actual"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"persona_espacios","modulo":"medios","fase":2,"origen":"Une ProgramaLocutores","descripcion":"Quién participa en cada espacio, con qué rol y desde cuándo. Al salir se cierra con fecha; no se borra.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id; sirve para cualquier rol: periodista, influencer o locutor"},
+      {"nombre":"espacio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a espacios.id"},
+      {"nombre":"rol_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a roles_espacio.id"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Inicio de la participación"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Salida; vacío si sigue"}
+    ]},
+    {"nombre":"roles_espacio","modulo":"medios","fase":2,"origen":"Nueva","descripcion":"Rol dentro de un espacio.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Conductor, Locutor, Periodista, Productor o Columnista"}
+    ]},
+    {"nombre":"espacios","modulo":"medios","fase":2,"origen":"Nueva","descripcion":"El programa o la sección. Existe aunque nadie lo compre y puede salir en varios medios.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre del programa, sección o columna"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"programa, sección o columna"},
+      {"nombre":"sinopsis","tipo":"texto","descripcion":"De qué trata"},
+      {"nombre":"activo","tipo":"booleano","descripcion":"Sigue al aire o publicándose"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"espacio_tags","modulo":"medios","fase":2,"origen":"Sale de Productos","descripcion":"Puente entre espacios y etiquetas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"espacio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a espacios.id"},
+      {"nombre":"tag_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a tags.id"}
+    ]},
+    {"nombre":"espacio_medios","modulo":"medios","fase":2,"origen":"Nueva","descripcion":"En qué medios sale cada espacio. Un programa en dos canales es un espacio con dos filas aquí.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"espacio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a espacios.id"},
+      {"nombre":"medio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Desde cuándo sale en ese medio"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Hasta cuándo; vacío si sigue"}
+    ]},
+    {"nombre":"persona_medios","modulo":"medios","fase":2,"origen":"De PR, con fechas","descripcion":"Persona ligada directo a un medio, cuando no tiene un espacio fijo. También se cierra con fecha.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"medio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Inicio en el medio"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Salida; vacío si sigue"}
+    ]},
+    {"nombre":"tags","modulo":"medios","fase":2,"origen":"Del Armador","descripcion":"Vocabulario de etiquetas para medios y espacios.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"emisora o programa"},
+      {"nombre":"grupo","tipo":"texto","descripcion":"Público, Formato, Género, Tono…"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Texto de la etiqueta"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición en que se muestra"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"medios","modulo":"medios","fase":2,"origen":"Une medios y Emisoras","descripcion":"Circuito, emisora, canal, periódico, revista o portal. Un circuito como Unión Radio es un medio, y sus emisoras apuntan a él.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre del medio"},
+      {"nombre":"tipo_medio","tipo":"texto","descripcion":"radio, TV, prensa, revista o digital"},
+      {"nombre":"es_circuito","tipo":"booleano","descripcion":"Verdadero si agrupa otras emisoras"},
+      {"nombre":"circuito_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id; vacío si es un circuito o un medio independiente"},
+      {"nombre":"ubicacion_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a ubicaciones.id; ciudad del medio, vacío si es nacional o digital"},
+      {"nombre":"cobertura","tipo":"texto","descripcion":"Alcance, si es más amplio que su ciudad"},
+      {"nombre":"activo","tipo":"booleano","descripcion":"Sigue operando"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"medio_comercializadoras","modulo":"medios","fase":2,"origen":"Nueva","descripcion":"Qué comercializadoras venden cada medio. Un medio puede tener varias a la vez, o ninguna.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"medio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id"},
+      {"nombre":"comercializadora_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a comercializadoras.id"},
+      {"nombre":"desde","tipo":"fecha","descripcion":"Desde cuándo lo vende"},
+      {"nombre":"hasta","tipo":"fecha","descripcion":"Hasta cuándo; vacío si sigue"}
+    ]},
+    {"nombre":"medio_tags","modulo":"medios","fase":2,"origen":"Sale de Emisoras","descripcion":"Puente entre medios y etiquetas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"medio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id"},
+      {"nombre":"tag_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a tags.id"}
+    ]},
+    {"nombre":"comercializadoras","modulo":"medios","fase":2,"origen":"Proveedores del Armador","descripcion":"Empresa que vende la pauta de uno o varios medios. Es con quien se escoge pautar.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"organizacion_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id; lleno solo si es la misma empresa que carga en NODO. No se repite"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre comercial"},
+      {"nombre":"razon_social","tipo":"texto","descripcion":"Nombre legal"},
+      {"nombre":"codigo","tipo":"texto","descripcion":"Código interno"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"contactos_comercializadora","modulo":"medios","fase":2,"origen":"Antes, Contactos","descripcion":"Quién atiende por cada comercializadora. El nombre y el correo viven en personas y correos.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"comercializadora_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a comercializadoras.id"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"cargo","tipo":"texto","descripcion":"Cargo en la empresa"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición en que se muestra"}
+    ]},
+    {"nombre":"personas","modulo":"personas","fase":2,"origen":"PR y pool","descripcion":"Núcleo genérico: solo lo que tiene sentido para cualquier persona.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre completo"},
+      {"nombre":"cedula","tipo":"texto","descripcion":"Documento de identidad"},
+      {"nombre":"sexo","tipo":"texto","descripcion":"femenino, masculino o dúo, para cuentas de dos personas"},
+      {"nombre":"descripcion","tipo":"texto","descripcion":"A qué se dedica; reúne caracterizacion de PR y los comentarios del pool"},
+      {"nombre":"nota","tipo":"texto","descripcion":"Observación libre"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"territorios","modulo":"personas","fase":2,"origen":"Del pool","descripcion":"Zonas comerciales de la hoja P.A.N.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Centro, Oriente, Centroccidente, Andes, Occidente"}
+    ]},
+    {"nombre":"ubicaciones","modulo":"personas","fase":2,"origen":"Del pool","descripcion":"Países, estados y ciudades en una sola tabla jerárquica.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Caracas, Táchira, España…"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"pais, estado o ciudad"},
+      {"nombre":"padre_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a ubicaciones.id"},
+      {"nombre":"territorio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a territorios.id"}
+    ]},
+    {"nombre":"direcciones","modulo":"personas","fase":2,"origen":"Del pool","descripcion":"Una fila por dirección, con varias por persona.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"ubicacion_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a ubicaciones.id"},
+      {"nombre":"direccion","tipo":"texto","descripcion":"Calle, edificio y piso; puede quedar vacía si solo se conoce la ciudad"},
+      {"nombre":"referencia","tipo":"texto","descripcion":"Indicaciones de entrega, como “dejar en recepción”"},
+      {"nombre":"es_principal","tipo":"booleano","descripcion":"Marca la dirección de envío habitual"}
+    ]},
+    {"nombre":"gestiones_contacto","modulo":"personas","fase":2,"origen":"Del pool","descripcion":"Historial de cada contacto con la persona, sea periodista o influencer.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"usuario_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id; quien hizo la gestión"},
+      {"nombre":"canal","tipo":"texto","descripcion":"Instagram, correo, WhatsApp…"},
+      {"nombre":"estado","tipo":"texto","descripcion":"en espera, respondió, rechazó"},
+      {"nombre":"fecha","tipo":"fecha-hora","descripcion":"Cuándo se contactó"},
+      {"nombre":"nota","tipo":"texto","descripcion":"Detalle libre"}
+    ]},
+    {"nombre":"correos","modulo":"personas","fase":2,"origen":"De PR, con titular","descripcion":"Un correo por fila.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"direccion","tipo":"texto","descripcion":"Dirección de correo"},
+      {"nombre":"es_principal","tipo":"booleano","descripcion":"Marca el principal"},
+      {"nombre":"titular","tipo":"texto","descripcion":"propio, manager o familiar"}
+    ]},
+    {"nombre":"telefonos","modulo":"personas","fase":2,"origen":"De PR, con titular","descripcion":"Un teléfono por fila.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"numero","tipo":"texto","descripcion":"Número en un solo formato"},
+      {"nombre":"es_principal","tipo":"booleano","descripcion":"Marca el principal"},
+      {"nombre":"titular","tipo":"texto","descripcion":"propio, manager o familiar"}
+    ]},
+    {"nombre":"redes_sociales","modulo":"personas","fase":2,"origen":"De PR, ajustada","descripcion":"Una cuenta por fila.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"plataforma_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plataformas.id"},
+      {"nombre":"nombre_usuario","tipo":"texto","descripcion":"Usuario, sin @; único por plataforma"}
+    ]},
+    {"nombre":"metricas_red","modulo":"personas","fase":2,"origen":"Del pool","descripcion":"Medición de una cuenta en una fecha. Sirve también para las redes de los periodistas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"red_social_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a redes_sociales.id"},
+      {"nombre":"fecha","tipo":"fecha","descripcion":"Día de la medición"},
+      {"nombre":"seguidores","tipo":"entero","descripcion":"12700 en lugar de “12,7k”"},
+      {"nombre":"alcance","tipo":"entero","descripcion":"Personas alcanzadas"},
+      {"nombre":"engagement","tipo":"decimal","descripcion":"Tasa de interacción (ER o EG)"},
+      {"nombre":"fuente","tipo":"texto","descripcion":"manual o media kit"}
+    ]},
+    {"nombre":"plataformas","modulo":"personas","fase":2,"origen":"Del pool","descripcion":"Redes sociales.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Instagram, TikTok, X"}
+    ]},
+    {"nombre":"persona_stakeholders","modulo":"personas","fase":2,"origen":"De PR","descripcion":"Puente entre personas y tipos de stakeholder.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"stakeholder_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a stakeholders.id"}
+    ]},
+    {"nombre":"stakeholders","modulo":"personas","fase":2,"origen":"De PR","descripcion":"Rol de la persona frente a la empresa.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Periodista, Líder de opinión, Gremial, Productor…"}
+    ]},
+    {"nombre":"persona_temas","modulo":"personas","fase":2,"origen":"Une los dos puentes","descripcion":"Puente entre personas y temas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"tema_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a temas.id"}
+    ]},
+    {"nombre":"temas","modulo":"personas","fase":2,"origen":"Une fuentes y temáticas","descripcion":"Lista única de temas: lo que cubre un periodista y lo que publica un influencer.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Gastronomía, Deporte, Lifestyle, Economía…"},
+      {"nombre":"uso","tipo":"texto","descripcion":"periodista, influencer o ambos; filtra qué opciones se muestran"}
+    ]},
+    {"nombre":"colaboraciones_marca","modulo":"personas","fase":2,"origen":"Antes, influencer_marcas","descripcion":"Colaboraciones con marcas que PR escribe a mano, sin contrato. Sirve para cualquier persona y para cualquier marca, de Empresas Polar o no.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"colaboró o posible"},
+      {"nombre":"fecha","tipo":"fecha","descripcion":"Cuándo fue, si se sabe"},
+      {"nombre":"descripcion","tipo":"texto","descripcion":"Qué hizo, en palabras de PR"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de registro"}
+    ]},
+    {"nombre":"perfiles_periodista","modulo":"periodista","fase":2,"origen":"Sale de personas","descripcion":"Rol de periodista o contacto de prensa. Extensión uno a uno de personas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id; no se repite"},
+      {"nombre":"tendencia","tipo":"entero","descripcion":"Escala de 1 a 4, con un −7 atípico; significado por confirmar"},
+      {"nombre":"frecuencia","tipo":"texto","descripcion":"Alta, Media, Baja o Nula"},
+      {"nombre":"sentimiento_ep","tipo":"decimal","descripcion":"Sentimiento hacia Empresas Polar, de 0 a 1; por confirmar"},
+      {"nombre":"influencia","tipo":"decimal","descripcion":"Nivel de influencia, de 0,01 a 1; por confirmar"},
+      {"nombre":"contacto","tipo":"entero","descripcion":"Número de contactos realizados; por confirmar"},
+      {"nombre":"respuesta","tipo":"entero","descripcion":"Número de respuestas recibidas; por confirmar"},
+      {"nombre":"compromiso","tipo":"entero","descripcion":"Un solo registro con dato; por confirmar"},
+      {"nombre":"activo","tipo":"booleano","descripcion":"Sigue vigente en este rol, sin afectar a los otros"}
+    ]},
+    {"nombre":"periodista_tipos_pr","modulo":"periodista","fase":2,"origen":"De PR","descripcion":"Puente entre periodistas y tipos de PR.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"perfil_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a perfiles_periodista.id"},
+      {"nombre":"tipo_pr_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a tipos_pr.id"}
+    ]},
+    {"nombre":"tipos_pr","modulo":"periodista","fase":2,"origen":"De PR","descripcion":"Acciones para las que se cuenta con el periodista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Eventos, Entrevistas, Sólo NdP, PressKit, Pautador"}
+    ]},
+    {"nombre":"perfiles_locutor","modulo":"locutor","fase":2,"origen":"Antes, Locutores","descripcion":"Rol de locutor. Extensión uno a uno de personas; el nombre vive en personas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id; no se repite"},
+      {"nombre":"activo","tipo":"booleano","descripcion":"Sigue vigente en este rol, sin afectar a los otros"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"locutor_precios","modulo":"locutor","fase":2,"origen":"Del Armador","descripcion":"Historial de tarifas de cada locutor. La actual es la más reciente.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"perfil_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a perfiles_locutor.id"},
+      {"nombre":"espacio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a espacios.id; programa donde aplica la tarifa"},
+      {"nombre":"linea_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a lineas.id; vacío si la tarifa se cargó a mano. El plan se obtiene de la línea"},
+      {"nombre":"precio","tipo":"decimal","descripcion":"Tarifa"},
+      {"nombre":"origen","tipo":"texto","descripcion":"manual o plan"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"linea_locutores","modulo":"locutor","fase":2,"origen":"Del Armador","descripcion":"Locutores contratados en una línea y su precio en ese momento.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"linea_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a lineas.id"},
+      {"nombre":"perfil_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a perfiles_locutor.id"},
+      {"nombre":"precio","tipo":"decimal","descripcion":"Precio acordado"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición en que se muestra"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"perfiles_influencer","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Rol de influencer. Extensión uno a uno de personas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id; no se repite"},
+      {"nombre":"usuario_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id; no se repite"},
+      {"nombre":"codigo_sap","tipo":"texto","descripcion":"Código de proveedor"},
+      {"nombre":"es_ugc","tipo":"booleano","descripcion":"Reemplaza la hoja UGC"},
+      {"nombre":"es_emergente","tipo":"booleano","descripcion":"Reemplaza la hoja Emergentes"},
+      {"nombre":"activo","tipo":"booleano","descripcion":"Sigue vigente en este rol, sin afectar a los otros"}
+    ]},
+    {"nombre":"alertas_influencer","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Hechos verificables con fecha, que se pueden cerrar.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"perfil_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a perfiles_influencer.id"},
+      {"nombre":"motivo","tipo":"texto","descripcion":"Categoría corta, como conflicto con una marca"},
+      {"nombre":"descripcion","tipo":"texto","descripcion":"Hecho verificable y su fuente"},
+      {"nombre":"fecha","tipo":"fecha","descripcion":"Cuándo ocurrió"},
+      {"nombre":"activa","tipo":"booleano","descripcion":"Falso cuando deja de aplicar"}
+    ]},
+    {"nombre":"media_kits","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Cada media kit recibido.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"perfil_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a perfiles_influencer.id"},
+      {"nombre":"fecha_recepcion","tipo":"fecha","descripcion":"Cuándo llegó"},
+      {"nombre":"archivo_url","tipo":"texto","descripcion":"Enlace al archivo"},
+      {"nombre":"nota","tipo":"texto","descripcion":"Detalle libre"}
+    ]},
+    {"nombre":"tarifas","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Precio de un formato suelto o de un paquete.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"media_kit_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a media_kits.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Reel, Paquete 1…"},
+      {"nombre":"precio","tipo":"decimal","descripcion":"Monto"},
+      {"nombre":"moneda","tipo":"texto","descripcion":"USD, VES…"},
+      {"nombre":"condiciones","tipo":"texto","descripcion":"Duración, máximo de productos, colaboración"}
+    ]},
+    {"nombre":"tarifa_items","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Contenido de cada tarifa.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"tarifa_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a tarifas.id"},
+      {"nombre":"plataforma_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plataformas.id"},
+      {"nombre":"formato_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a formatos.id"},
+      {"nombre":"cantidad","tipo":"entero","descripcion":"Cuántas piezas"}
+    ]},
+    {"nombre":"formatos","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Formatos de contenido.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Story, Ráfaga, Post, Carrusel, Reel, Video"}
+    ]},
+    {"nombre":"audiencias_red","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Composición de la audiencia de una cuenta.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"metrica_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a metricas_red.id"},
+      {"nombre":"dimension","tipo":"texto","descripcion":"genero, edad o ubicacion"},
+      {"nombre":"segmento","tipo":"texto","descripcion":"Mujeres, 18-24, Venezuela…"},
+      {"nombre":"porcentaje","tipo":"decimal","descripcion":"Peso del segmento"}
+    ]},
+    {"nombre":"niveles_influencer","modulo":"influencer","fase":2,"origen":"Del pool","descripcion":"Rangos de seguidores con los que se calcula el nivel.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nano, Micro, Influencer, Macro, Fama, Celebrity"},
+      {"nombre":"seguidores_min","tipo":"entero","descripcion":"Inicio del rango"},
+      {"nombre":"seguidores_max","tipo":"entero","descripcion":"Fin del rango; vacío en el último"}
+    ]},
+    {"nombre":"precontratos","modulo":"contratos","fase":2,"origen":"Nueva","descripcion":"Lo que se propone pagarle a un influencer de una lista de pauta paga. La marca solo ve el total de la lista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"participante_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a participantes_lista.id"},
+      {"nombre":"tipo_contrato","tipo":"texto","descripcion":"Táctico, Aliado o Embajador"},
+      {"nombre":"meses","tipo":"entero","descripcion":"Duración"},
+      {"nombre":"total_media_kit","tipo":"decimal","descripcion":"Suma a precio de media kit"},
+      {"nombre":"total_negociado","tipo":"decimal","descripcion":"Lo que se acordó"},
+      {"nombre":"moneda","tipo":"texto","descripcion":"USD…"}
+    ]},
+    {"nombre":"precontrato_items","modulo":"contratos","fase":2,"origen":"Nueva","descripcion":"Formatos y cantidades de cada precontrato.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"precontrato_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a precontratos.id"},
+      {"nombre":"plataforma_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plataformas.id"},
+      {"nombre":"formato_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a formatos.id"},
+      {"nombre":"cantidad_mes","tipo":"entero","descripcion":"Piezas por mes"},
+      {"nombre":"precio_media_kit","tipo":"decimal","descripcion":"Precio unitario del media kit"}
+    ]},
+    {"nombre":"contratos","modulo":"contratos","fase":2,"origen":"Nueva","descripcion":"Nace cuando el gestor activa la lista. Es la forma formal de ligar a una persona con una marca: desde aquí se ven todos sus contratos.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"precontrato_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a precontratos.id"},
+      {"nombre":"perfil_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a perfiles_influencer.id. Así se va del contrato a la persona y de la persona a todos sus contratos"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id. Es el vínculo formal entre la persona y la marca"},
+      {"nombre":"tipo_contrato","tipo":"texto","descripcion":"Táctico, Aliado o Embajador"},
+      {"nombre":"inicio","tipo":"fecha","descripcion":"Primer día"},
+      {"nombre":"fin","tipo":"fecha","descripcion":"Último día"},
+      {"nombre":"monto_total","tipo":"decimal","descripcion":"Total negociado"},
+      {"nombre":"estado","tipo":"texto","descripcion":"activo, terminado…"}
+    ]},
+    {"nombre":"entregables","modulo":"contratos","fase":2,"origen":"Nueva","descripcion":"Cada pieza que el influencer debe publicar, generada mes a mes desde el contrato.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único (uuid v4)"},
+      {"nombre":"contrato_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a contratos.id"},
+      {"nombre":"plataforma_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plataformas.id"},
+      {"nombre":"formato_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a formatos.id"},
+      {"nombre":"fecha_programada","tipo":"fecha","descripcion":"Semana o día pactado"},
+      {"nombre":"estado","tipo":"texto","descripcion":"pendiente, publicado…"},
+      {"nombre":"url_publicacion","tipo":"texto","descripcion":"Enlace a la pieza"}
+    ]},
+    {"nombre":"marcas","modulo":"marcas","fase":2,"origen":"Une pool y Armador","descripcion":"Todas las marcas. Cada marca de Empresas Polar es una organización de tipo marca y pertenece a un negocio. La competencia y los terceros no tienen organización.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Una sola escritura: P.A.N., no PAN"},
+      {"nombre":"organizacion_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a organizations.id; obligatorio en marcas de Empresas Polar, vacío en competencia. No se repite"},
+      {"nombre":"negocio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a negocios.id; obligatorio en marcas de Empresas Polar"},
+      {"nombre":"categoria_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a categorias_marca.id"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"negocios","modulo":"marcas","fase":2,"origen":"Nuevo","descripcion":"Agrupan marcas: Alimentos Polar, Cervecería, Pepsi-Cola… Se crean dentro de NODO. Nadie ve un negocio completo; los gestores llevan marcas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Alimentos Polar, Cervecería o Pepsi-Cola"}
+    ]},
+    {"nombre":"categorias_marca","modulo":"marcas","fase":2,"origen":"Del pool","descripcion":"Tipo de producto; permite deducir la competencia.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Harinas, cervezas, jugos, yogures…"}
+    ]},
+    {"nombre":"contactos_marca","modulo":"marcas","fase":2,"origen":"Del Armador","descripcion":"Quién atiende cada marca. El nombre y el correo viven en personas y correos.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id"},
+      {"nombre":"cargo","tipo":"texto","descripcion":"Cargo en la marca"},
+      {"nombre":"notas","tipo":"texto","descripcion":"Notas libres"}
+    ]},
+    {"nombre":"campanas","modulo":"marcas","fase":2,"origen":"Del Armador","descripcion":"Campaña de una marca, con su período y presupuesto. Agrupa planes de medios y listas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre de la campaña"},
+      {"nombre":"proposito","tipo":"texto","descripcion":"Lanzamiento, Mantenimiento o Nueva imagen"},
+      {"nombre":"objetivo","tipo":"texto","descripcion":"Descripción libre del objetivo"},
+      {"nombre":"presupuesto","tipo":"decimal","descripcion":"Monto asignado"},
+      {"nombre":"inicio","tipo":"fecha","descripcion":"Primer día"},
+      {"nombre":"fin","tipo":"fecha","descripcion":"Último día"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"listas","modulo":"listas","fase":2,"origen":"De PR, con campaña","descripcion":"Convocatorias, gifting y otros envíos, para cualquier persona.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"solicitud_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a solicitudes.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre de la lista"},
+      {"nombre":"marca_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a marcas.id; vacío si no hay marca"},
+      {"nombre":"campana_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campanas.id; vacío si no es parte de una campaña. Si la hay, su marca debe coincidir"},
+      {"nombre":"plantilla_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plantillas_lista.id"},
+      {"nombre":"estado","tipo":"texto","descripcion":"borrador, enviada, aprobada, activa"},
+      {"nombre":"activada_at","tipo":"fecha-hora","descripcion":"Cuándo se activó"},
+      {"nombre":"descripcion","tipo":"texto","descripcion":"Descripción libre"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"}
+    ]},
+    {"nombre":"participantes_lista","modulo":"listas","fase":2,"origen":"De PR, ajustada","descripcion":"Personas o medios incluidos en cada lista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a listas.id"},
+      {"nombre":"persona_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a personas.id; vacío si participa un medio"},
+      {"nombre":"medio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a medios.id; vacío si participa una persona sin medio"},
+      {"nombre":"lista_parte_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a lista_partes.id"},
+      {"nombre":"estado_invitacion","tipo":"texto","descripcion":"sin respuesta, confirmado o no disponible"},
+      {"nombre":"comentario","tipo":"texto","descripcion":"Comentario libre"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha en que se agregó"}
+    ]},
+    {"nombre":"valores_participante","modulo":"listas","fase":2,"origen":"De PR","descripcion":"Contenido de cada celda de una lista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"participante_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a participantes_lista.id"},
+      {"nombre":"campo_lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campos_lista.id"},
+      {"nombre":"valor","tipo":"texto","descripcion":"Lo escrito o seleccionado, guardado como texto"}
+    ]},
+    {"nombre":"campos_lista","modulo":"listas","fase":2,"origen":"De PR","descripcion":"Columnas propias de cada lista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a listas.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Título de la columna"},
+      {"nombre":"origen","tipo":"texto","descripcion":"“persona” o “personalizado”"},
+      {"nombre":"campo_persona","tipo":"texto","descripcion":"Dato del directorio que se trae"},
+      {"nombre":"tipo_campo","tipo":"texto","descripcion":"texto, booleano o select; solo en campos personalizados"},
+      {"nombre":"obligatorio","tipo":"booleano","descripcion":"Si es obligatorio llenarlo"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición de la columna"}
+    ]},
+    {"nombre":"opciones_campo_lista","modulo":"listas","fase":2,"origen":"De PR","descripcion":"Opciones de los campos select de una lista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"campo_lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campos_lista.id"},
+      {"nombre":"valor","tipo":"texto","descripcion":"TV, Radio, Digital, Impreso, Sí, No, Por confirmar…"}
+    ]},
+    {"nombre":"plantillas_lista","modulo":"listas","fase":2,"origen":"De PR","descripcion":"Modelos reutilizables para crear listas.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre de la plantilla"},
+      {"nombre":"tipo_lista","tipo":"texto","descripcion":"gifting o convocatoria"},
+      {"nombre":"descripcion","tipo":"texto","descripcion":"Descripción libre"},
+      {"nombre":"activo","tipo":"booleano","descripcion":"Todas están activas"},
+      {"nombre":"created_at","tipo":"fecha-hora","descripcion":"Fecha de creación"}
+    ]},
+    {"nombre":"campos_plantilla","modulo":"listas","fase":2,"origen":"De PR","descripcion":"Columnas que define cada plantilla.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"plantilla_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plantillas_lista.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Título de la columna"},
+      {"nombre":"origen","tipo":"texto","descripcion":"“persona” si se trae del directorio, “personalizado” si se llena a mano"},
+      {"nombre":"campo_persona","tipo":"texto","descripcion":"Dato del directorio que se trae: nombre, medios, correo_principal…"},
+      {"nombre":"tipo_campo","tipo":"texto","descripcion":"texto, booleano, select o numero; solo en campos personalizados"},
+      {"nombre":"obligatorio","tipo":"booleano","descripcion":"Si es obligatorio llenarlo"},
+      {"nombre":"orden","tipo":"entero","descripcion":"Posición de la columna"}
+    ]},
+    {"nombre":"opciones_campo","modulo":"listas","fase":2,"origen":"De PR","descripcion":"Opciones de los campos select de una plantilla.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"campo_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a campos_plantilla.id"},
+      {"nombre":"valor","tipo":"texto","descripcion":"TV, Radio, Digital, Impreso, Sí, No, Por confirmar…"}
+    ]},
+    {"nombre":"envios","modulo":"correos","fase":2,"origen":"Del Armador, ampliada","descripcion":"Cada correo enviado: una wishlist o plan a compras o a una comercializadora, o una lista a periodistas e influencers.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"tipo","tipo":"texto","descripcion":"compras, comercializadora, convocatoria, gifting, datos contables…"},
+      {"nombre":"usuario_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a users.id; quien lo envió"},
+      {"nombre":"comercializadora_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a comercializadoras.id; vacío si va a compras o a una lista"},
+      {"nombre":"plantilla_correo_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a plantillas_correo.id; vacío si se escribió desde cero"},
+      {"nombre":"wishlist_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a wishlists.id; lleno si se envía una wishlist o plan"},
+      {"nombre":"lista_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a listas.id; lleno si se envía una lista"},
+      {"nombre":"asunto","tipo":"texto","descripcion":"Asunto del correo"},
+      {"nombre":"cuerpo","tipo":"texto","descripcion":"Texto final enviado"},
+      {"nombre":"opciones_pdf","tipo":"JSON","descripcion":"Opciones con que se generó el PDF"},
+      {"nombre":"fecha","tipo":"fecha-hora","descripcion":"Fecha y hora del envío"},
+      {"nombre":"estado","tipo":"texto","descripcion":"Resultado general del envío"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]},
+    {"nombre":"envio_destinatarios","modulo":"correos","fase":2,"origen":"Sale de para y cc","descripcion":"Una fila por destinatario, en vez de varios correos en una celda.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"envio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a envios.id"},
+      {"nombre":"correo_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a correos.id; vacío si es un buzón sin persona, como compras"},
+      {"nombre":"direccion","tipo":"texto","descripcion":"Dirección usada ese día; queda aunque el contacto cambie"},
+      {"nombre":"rol","tipo":"texto","descripcion":"para o cc"},
+      {"nombre":"estado","tipo":"texto","descripcion":"enviado o fallido"},
+      {"nombre":"error","tipo":"texto","descripcion":"Mensaje de error, si falló"}
+    ]},
+    {"nombre":"envio_adjuntos","modulo":"correos","fase":2,"origen":"Sale de adjunto","descripcion":"Una fila por archivo adjunto.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"envio_id","llave":"FK","tipo":"uuid","descripcion":"Apunta a envios.id"},
+      {"nombre":"nombre","tipo":"texto","descripcion":"Nombre del archivo"},
+      {"nombre":"url","tipo":"texto","descripcion":"Enlace al archivo guardado"}
+    ]},
+    {"nombre":"plantillas_correo","modulo":"correos","fase":2,"origen":"Antes, Plantillas","descripcion":"Textos base de los correos. Cambia de nombre para no confundirse con plantillas_lista.","campos":[
+      {"nombre":"id","llave":"PK","tipo":"uuid","descripcion":"Identificador único"},
+      {"nombre":"clave","tipo":"texto","descripcion":"Nombre corto de la plantilla"},
+      {"nombre":"asunto","tipo":"texto","descripcion":"Asunto sugerido"},
+      {"nombre":"texto","tipo":"texto","descripcion":"Contenido de la plantilla"},
+      {"nombre":"updated_at","tipo":"fecha-hora","descripcion":"Última modificación"},
+      {"nombre":"deleted_at","tipo":"fecha-hora","descripcion":"Borrado lógico; vacío si está activa"}
+    ]}
+  ],
+  "relaciones": [
+    {"de":"perfiles_periodista","campo":"persona_id","a":"personas","tipo":"1:1","descripcion":"Una persona tiene como máximo un perfil de periodista."},
+    {"de":"perfiles_locutor","campo":"persona_id","a":"personas","tipo":"1:1","descripcion":"Una persona tiene como máximo un perfil de locutor."},
+    {"de":"perfiles_influencer","campo":"persona_id","a":"personas","tipo":"1:1","descripcion":"Una persona tiene como máximo un perfil de influencer."},
+    {"de":"telefonos","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona tiene varios teléfonos."},
+    {"de":"correos","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona tiene varios correos."},
+    {"de":"redes_sociales","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona tiene varias cuentas."},
+    {"de":"redes_sociales","campo":"plataforma_id","a":"plataformas","tipo":"N:1","descripcion":"Una plataforma reúne varias cuentas."},
+    {"de":"metricas_red","campo":"red_social_id","a":"redes_sociales","tipo":"N:1","descripcion":"Una cuenta se mide varias veces."},
+    {"de":"direcciones","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona puede tener varias direcciones."},
+    {"de":"direcciones","campo":"ubicacion_id","a":"ubicaciones","tipo":"N:1","descripcion":"En una ubicación hay varias direcciones."},
+    {"de":"ubicaciones","campo":"padre_id","a":"ubicaciones","tipo":"N:1","opcional":true,"descripcion":"Una ubicación contiene a otras: país, estado, ciudad."},
+    {"de":"ubicaciones","campo":"territorio_id","a":"territorios","tipo":"N:1","opcional":true,"descripcion":"Un territorio agrupa varias ubicaciones."},
+    {"de":"gestiones_contacto","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"A una persona se la contacta varias veces."},
+    {"de":"persona_temas","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona trata varios temas."},
+    {"de":"persona_temas","campo":"tema_id","a":"temas","tipo":"N:1","descripcion":"Un tema lo comparten periodistas e influencers."},
+    {"de":"persona_stakeholders","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona puede tener más de un rol."},
+    {"de":"persona_stakeholders","campo":"stakeholder_id","a":"stakeholders","tipo":"N:1","descripcion":"Un rol lo comparten varias personas."},
+    {"de":"periodista_tipos_pr","campo":"perfil_id","a":"perfiles_periodista","tipo":"N:1","descripcion":"Un periodista sirve para varios tipos de PR."},
+    {"de":"periodista_tipos_pr","campo":"tipo_pr_id","a":"tipos_pr","tipo":"N:1","descripcion":"Un tipo de PR agrupa a varios periodistas."},
+    {"de":"locutor_precios","campo":"perfil_id","a":"perfiles_locutor","tipo":"N:1","descripcion":"Un locutor tiene varias tarifas en el tiempo."},
+    {"de":"linea_locutores","campo":"perfil_id","a":"perfiles_locutor","tipo":"N:1","descripcion":"Un locutor participa en varias líneas."},
+    {"de":"locutor_precios","campo":"espacio_id","a":"espacios","tipo":"N:1","descripcion":"La tarifa aplica a un programa."},
+    {"de":"colaboraciones_marca","campo":"marca_id","a":"marcas","tipo":"N:1","descripcion":"Una marca aparece en las colaboraciones de varias personas."},
+    {"de":"alertas_influencer","campo":"perfil_id","a":"perfiles_influencer","tipo":"N:1","descripcion":"Un influencer puede tener varias alertas."},
+    {"de":"media_kits","campo":"perfil_id","a":"perfiles_influencer","tipo":"N:1","descripcion":"Un influencer envía varios media kits."},
+    {"de":"tarifas","campo":"media_kit_id","a":"media_kits","tipo":"N:1","descripcion":"Un media kit trae varias tarifas."},
+    {"de":"tarifa_items","campo":"tarifa_id","a":"tarifas","tipo":"N:1","descripcion":"Una tarifa incluye uno o varios formatos."},
+    {"de":"tarifa_items","campo":"plataforma_id","a":"plataformas","tipo":"N:1","descripcion":"En una plataforma se publican varias piezas."},
+    {"de":"tarifa_items","campo":"formato_id","a":"formatos","tipo":"N:1","descripcion":"Un formato aparece en varias tarifas."},
+    {"de":"audiencias_red","campo":"metrica_id","a":"metricas_red","tipo":"N:1","descripcion":"Una medición se desglosa en varios segmentos."},
+    {"de":"persona_espacios","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona participa en varios espacios."},
+    {"de":"persona_espacios","campo":"espacio_id","a":"espacios","tipo":"N:1","descripcion":"Un espacio tiene varias personas."},
+    {"de":"persona_espacios","campo":"rol_id","a":"roles_espacio","tipo":"N:1","descripcion":"Un rol se repite en muchas participaciones."},
+    {"de":"espacio_medios","campo":"espacio_id","a":"espacios","tipo":"N:1","descripcion":"Un espacio sale en uno o varios medios."},
+    {"de":"espacio_medios","campo":"medio_id","a":"medios","tipo":"N:1","descripcion":"Un medio tiene varios espacios."},
+    {"de":"persona_medios","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona se liga directo a uno o varios medios."},
+    {"de":"persona_medios","campo":"medio_id","a":"medios","tipo":"N:1","descripcion":"Un medio tiene varias personas sin espacio fijo."},
+    {"de":"medios","campo":"circuito_id","a":"medios","tipo":"N:1","opcional":true,"descripcion":"Un circuito agrupa varias emisoras."},
+    {"de":"medio_comercializadoras","campo":"medio_id","a":"medios","tipo":"N:1","descripcion":"Un medio puede tener varias comercializadoras."},
+    {"de":"medio_comercializadoras","campo":"comercializadora_id","a":"comercializadoras","tipo":"N:1","descripcion":"Una comercializadora vende uno o varios medios."},
+    {"de":"medios","campo":"ubicacion_id","a":"ubicaciones","tipo":"N:1","opcional":true,"descripcion":"En una ubicación hay varios medios."},
+    {"de":"contactos_comercializadora","campo":"comercializadora_id","a":"comercializadoras","tipo":"N:1","descripcion":"Una comercializadora tiene varios contactos."},
+    {"de":"contactos_comercializadora","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona puede atender por varias comercializadoras."},
+    {"de":"espacio_tags","campo":"espacio_id","a":"espacios","tipo":"N:1","descripcion":"Un espacio tiene varias etiquetas."},
+    {"de":"espacio_tags","campo":"tag_id","a":"tags","tipo":"N:1","descripcion":"Una etiqueta sirve a varios espacios."},
+    {"de":"medio_tags","campo":"medio_id","a":"medios","tipo":"N:1","descripcion":"Un medio tiene varias etiquetas."},
+    {"de":"medio_tags","campo":"tag_id","a":"tags","tipo":"N:1","descripcion":"Una etiqueta sirve a varios medios."},
+    {"de":"envio_destinatarios","campo":"envio_id","a":"envios","tipo":"N:1","descripcion":"Un envío llega a varios destinatarios."},
+    {"de":"envio_destinatarios","campo":"correo_id","a":"correos","tipo":"N:1","opcional":true,"descripcion":"Un correo recibe varios envíos."},
+    {"de":"envio_adjuntos","campo":"envio_id","a":"envios","tipo":"N:1","descripcion":"Un envío lleva varios adjuntos."},
+    {"de":"envios","campo":"comercializadora_id","a":"comercializadoras","tipo":"N:1","opcional":true,"descripcion":"Una comercializadora recibe varios envíos."},
+    {"de":"envios","campo":"plantilla_correo_id","a":"plantillas_correo","tipo":"N:1","opcional":true,"descripcion":"Una plantilla se usa en varios envíos."},
+    {"de":"envios","campo":"lista_id","a":"listas","tipo":"N:1","opcional":true,"descripcion":"Una lista se envía por correo varias veces."},
+    {"de":"productos","campo":"espacio_id","a":"espacios","tipo":"N:1","opcional":true,"descripcion":"De un espacio se venden varios productos."},
+    {"de":"productos","campo":"medio_id","a":"medios","tipo":"N:1","descripcion":"En un medio se venden varios productos."},
+    {"de":"productos","campo":"comercializadora_id","a":"comercializadoras","tipo":"N:1","descripcion":"Una comercializadora vende varios productos."},
+    {"de":"precios","campo":"producto_id","a":"productos","tipo":"N:1","descripcion":"Un producto tiene varias tarifas en el tiempo."},
+    {"de":"participantes_lista","campo":"lista_id","a":"listas","tipo":"N:1","descripcion":"Una lista incluye a varios participantes."},
+    {"de":"participantes_lista","campo":"persona_id","a":"personas","tipo":"N:1","opcional":true,"descripcion":"Una persona puede estar en varias listas."},
+    {"de":"participantes_lista","campo":"medio_id","a":"medios","tipo":"N:1","opcional":true,"descripcion":"Un medio puede estar en varias listas."},
+    {"de":"valores_participante","campo":"participante_id","a":"participantes_lista","tipo":"N:1","descripcion":"Un participante tiene un valor por campo."},
+    {"de":"valores_participante","campo":"campo_lista_id","a":"campos_lista","tipo":"N:1","descripcion":"Un campo recibe un valor por participante."},
+    {"de":"opciones_campo_lista","campo":"campo_lista_id","a":"campos_lista","tipo":"N:1","descripcion":"Un campo select ofrece varias opciones."},
+    {"de":"campos_lista","campo":"lista_id","a":"listas","tipo":"N:1","descripcion":"Una lista tiene varios campos."},
+    {"de":"listas","campo":"marca_id","a":"marcas","tipo":"N:1","opcional":true,"descripcion":"Una marca puede tener varias listas."},
+    {"de":"listas","campo":"campana_id","a":"campanas","tipo":"N:1","opcional":true,"descripcion":"Una campaña puede tener varias listas."},
+    {"de":"listas","campo":"plantilla_id","a":"plantillas_lista","tipo":"N:1","descripcion":"De una plantilla salen varias listas."},
+    {"de":"campos_plantilla","campo":"plantilla_id","a":"plantillas_lista","tipo":"N:1","descripcion":"Una plantilla define varios campos."},
+    {"de":"opciones_campo","campo":"campo_id","a":"campos_plantilla","tipo":"N:1","descripcion":"Un campo select ofrece varias opciones."},
+    {"de":"marcas","campo":"negocio_id","a":"negocios","tipo":"N:1","opcional":true,"descripcion":"Un negocio agrupa varias marcas; vacío si la marca es externa."},
+    {"de":"marcas","campo":"categoria_id","a":"categorias_marca","tipo":"N:1","descripcion":"Una categoría agrupa varias marcas."},
+    {"de":"campanas","campo":"marca_id","a":"marcas","tipo":"N:1","descripcion":"Una marca tiene varias campañas."},
+    {"de":"contactos_marca","campo":"marca_id","a":"marcas","tipo":"N:1","descripcion":"Una marca tiene varios contactos."},
+    {"de":"contactos_marca","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"Una persona puede atender varias marcas."},
+    {"de":"role_permissions","campo":"role_id","a":"roles","tipo":"N:1","descripcion":"Un rol tiene varios permisos."},
+    {"de":"role_permissions","campo":"permission_id","a":"permissions","tipo":"N:1","descripcion":"Un permiso se da a varios roles."},
+    {"de":"usuario_roles","campo":"role_id","a":"roles","tipo":"N:1","descripcion":"Un rol lo tienen varios usuarios."},
+    {"de":"usuario_roles","campo":"user_id","a":"users","tipo":"N:1","descripcion":"Un usuario puede tener varios roles."},
+    {"de":"gestor_marcas","campo":"user_id","a":"users","tipo":"N:1","descripcion":"Un gestor lleva varias marcas."},
+    {"de":"user_organizations","campo":"user_id","a":"users","tipo":"N:1","descripcion":"Un usuario pertenece a una o varias organizaciones."},
+    {"de":"user_organizations","campo":"organization_id","a":"organizations","tipo":"N:1","descripcion":"Una organización agrupa varios usuarios."},
+    {"de":"chat_messages","campo":"user_id","a":"users","tipo":"N:1","descripcion":"Un usuario envía varios mensajes al asistente."},
+    {"de":"notifications","campo":"user_id","a":"users","tipo":"N:1","descripcion":"Un usuario recibe varias notificaciones."},
+    {"de":"media_requests","campo":"brand_organization_id","a":"organizations","tipo":"N:1","descripcion":"Una marca pide varios medios nuevos."},
+    {"de":"provider_ratings","campo":"provider_organization_id","a":"organizations","tipo":"N:1","descripcion":"Un proveedor recibe varias calificaciones."},
+    {"de":"provider_media","campo":"provider_id","a":"organizations","tipo":"N:1","descripcion":"Un proveedor publica varios medios."},
+    {"de":"wishlists","campo":"brand_organization_id","a":"organizations","tipo":"N:1","descripcion":"Una marca tiene varias wishlists y planes."},
+    {"de":"provider_media","campo":"category_id","a":"media_categories","tipo":"N:1","descripcion":"Una categoría clasifica varios medios."},
+    {"de":"media_categories","campo":"parent_id","a":"media_categories","tipo":"N:1","opcional":true,"descripcion":"Una categoría contiene otras."},
+    {"de":"provider_media_bonuses","campo":"provider_media_id","a":"provider_media","tipo":"N:1","descripcion":"Un medio ofrece varias bonificaciones."},
+    {"de":"media_waitlist","campo":"media_id","a":"provider_media","tipo":"N:1","descripcion":"Un medio ocupado tiene una cola de marcas."},
+    {"de":"wishlist_items","campo":"wishlist_id","a":"wishlists","tipo":"N:1","descripcion":"Una wishlist o plan contiene varios ítems."},
+    {"de":"wishlist_items","campo":"media_id","a":"provider_media","tipo":"N:1","opcional":true,"descripcion":"Un medio del catálogo externo aparece en varias wishlists."},
+    {"de":"wishlist_item_bonuses","campo":"wishlist_item_id","a":"wishlist_items","tipo":"N:1","descripcion":"Un ítem tiene varias bonificaciones."},
+    {"de":"admin_proposal_price_history","campo":"wishlist_item_id","a":"wishlist_items","tipo":"N:1","descripcion":"Un ítem guarda sus cambios de precio."},
+    {"de":"provider_ratings","campo":"wishlist_id","a":"wishlists","tipo":"N:1","descripcion":"Una wishlist origina calificaciones."},
+    {"de":"media_waitlist","campo":"brand_organization_id","a":"organizations","tipo":"N:1","descripcion":"Una marca espera por varios medios."},
+    {"de":"admin_proposal_price_history","campo":"changed_by","a":"users","tipo":"N:1","descripcion":"Un usuario registra varios cambios de precio."},
+    {"de":"wishlists","campo":"creado_por","a":"users","tipo":"N:1","opcional":true,"descripcion":"Un usuario arma varias wishlists o planes."},
+    {"de":"flights","campo":"wishlist_id","a":"wishlists","tipo":"N:1","descripcion":"Una wishlist o plan se divide en flights."},
+    {"de":"documentos","campo":"wishlist_id","a":"wishlists","tipo":"N:1","descripcion":"Una wishlist o plan genera documentos."},
+    {"de":"lineas","campo":"wishlist_item_id","a":"wishlist_items","tipo":"1:1","descripcion":"Un ítem del catálogo interno tiene su detalle de pauta."},
+    {"de":"tramos","campo":"linea_id","a":"lineas","tipo":"N:1","descripcion":"Una línea se programa en varios tramos."},
+    {"de":"tramos","campo":"flight_id","a":"flights","tipo":"N:1","opcional":true,"descripcion":"Un flight agrupa varios tramos."},
+    {"de":"linea_locutores","campo":"linea_id","a":"lineas","tipo":"N:1","descripcion":"Una línea contrata a varios locutores."},
+    {"de":"locutor_precios","campo":"linea_id","a":"lineas","tipo":"N:1","opcional":true,"descripcion":"Una línea puede originar una tarifa nueva."},
+    {"de":"documentos","campo":"flight_id","a":"flights","tipo":"N:1","descripcion":"Un flight genera varios documentos."},
+    {"de":"wishlist_items","campo":"producto_id","a":"productos","tipo":"N:1","opcional":true,"descripcion":"Un producto del catálogo interno aparece en varias wishlists."},
+    {"de":"wishlists","campo":"campana_id","a":"campanas","tipo":"N:1","opcional":true,"descripcion":"Una campaña agrupa varias wishlists y planes."},
+    {"de":"documentos","campo":"comercializadora_id","a":"comercializadoras","tipo":"N:1","descripcion":"Una comercializadora emite varios documentos."},
+    {"de":"marcas","campo":"organizacion_id","a":"organizations","tipo":"1:1","opcional":true,"descripcion":"Cada marca de Empresas Polar es una organización de tipo marca."},
+    {"de":"comercializadoras","campo":"organizacion_id","a":"organizations","tipo":"1:1","opcional":true,"descripcion":"Una comercializadora puede ser también proveedor en NODO."},
+    {"de":"gestiones_contacto","campo":"usuario_id","a":"users","tipo":"N:1","descripcion":"Un usuario registra varias gestiones."},
+    {"de":"envios","campo":"usuario_id","a":"users","tipo":"N:1","descripcion":"Un usuario hace varios envíos."},
+    {"de":"envios","campo":"wishlist_id","a":"wishlists","tipo":"N:1","opcional":true,"descripcion":"Una wishlist o plan se envía por correo varias veces."},
+    {"de":"productos","campo":"creado_por","a":"users","tipo":"N:1","descripcion":"Un usuario de Medios carga varios productos."},
+    {"de":"motivos","campo":"wishlist_item_id","a":"wishlist_items","tipo":"N:1","descripcion":"Un medio contratado tiene su historial de motivos."},
+    {"de":"testigos","campo":"wishlist_item_id","a":"wishlist_items","tipo":"N:1","descripcion":"Un medio contratado acumula testigos."},
+    {"de":"testigos","campo":"motivo_id","a":"motivos","tipo":"N:1","descripcion":"Un testigo prueba que se ve un motivo."},
+    {"de":"motivos","campo":"cargado_por","a":"users","tipo":"N:1","descripcion":"Un gestor carga varios motivos."},
+    {"de":"testigos","campo":"cargado_por","a":"users","tipo":"N:1","descripcion":"Un usuario del proveedor carga varios testigos."},
+    {"de":"motivos","campo":"campana_id","a":"campanas","tipo":"N:1","descripcion":"Una campaña tiene varios motivos."},
+    {"de":"gestor_marcas","campo":"marca_id","a":"marcas","tipo":"N:1","descripcion":"Una marca la llevan varios gestores."},
+    {"de":"perfiles_influencer","campo":"usuario_id","a":"users","tipo":"1:1","opcional":true,"descripcion":"Un influencer puede entrar a NODO por su portal."},
+    {"de":"necesidad_roles","campo":"necesidad_id","a":"necesidades","tipo":"N:1","descripcion":"Una necesidad se enruta a varios roles."},
+    {"de":"necesidad_roles","campo":"role_id","a":"roles","tipo":"N:1","descripcion":"Un rol recibe varias necesidades."},
+    {"de":"preguntas_brief","campo":"necesidad_id","a":"necesidades","tipo":"N:1","descripcion":"Una necesidad tiene sus preguntas."},
+    {"de":"solicitudes","campo":"necesidad_id","a":"necesidades","tipo":"N:1","descripcion":"Una necesidad genera muchas solicitudes."},
+    {"de":"solicitudes","campo":"brief_id","a":"briefs","tipo":"N:1","descripcion":"Un brief genera una solicitud por necesidad."},
+    {"de":"respuestas_brief","campo":"solicitud_id","a":"solicitudes","tipo":"N:1","descripcion":"Una solicitud tiene sus respuestas."},
+    {"de":"respuestas_brief","campo":"pregunta_id","a":"preguntas_brief","tipo":"N:1","descripcion":"Una pregunta se responde en muchas solicitudes."},
+    {"de":"solicitud_archivos","campo":"solicitud_id","a":"solicitudes","tipo":"N:1","descripcion":"Una solicitud lleva varios archivos."},
+    {"de":"solicitud_eventos","campo":"solicitud_id","a":"solicitudes","tipo":"N:1","descripcion":"Una solicitud guarda su historial de estados."},
+    {"de":"lista_partes","campo":"lista_id","a":"listas","tipo":"N:1","descripcion":"Una lista de evento o gifting tiene dos partes."},
+    {"de":"lista_partes","campo":"role_id","a":"roles","tipo":"N:1","descripcion":"Cada parte la arma un rol."},
+    {"de":"participantes_lista","campo":"lista_parte_id","a":"lista_partes","tipo":"N:1","opcional":true,"descripcion":"Una parte agrupa a sus participantes."},
+    {"de":"listas","campo":"solicitud_id","a":"solicitudes","tipo":"N:1","opcional":true,"descripcion":"Una solicitud puede tener varias listas."},
+    {"de":"wishlists","campo":"solicitud_id","a":"solicitudes","tipo":"N:1","opcional":true,"descripcion":"Una solicitud de medios tradicionales puede tener varias wishlists, una por tipo de medio."},
+    {"de":"aprobaciones","campo":"wishlist_id","a":"wishlists","tipo":"N:1","opcional":true,"descripcion":"Una wishlist se revisa varias veces."},
+    {"de":"aprobaciones","campo":"lista_id","a":"listas","tipo":"N:1","opcional":true,"descripcion":"Una lista se revisa varias veces."},
+    {"de":"campana_territorios","campo":"campana_id","a":"campanas","tipo":"N:1","descripcion":"Una campaña corre en uno o varios territorios."},
+    {"de":"campana_territorios","campo":"territorio_id","a":"territorios","tipo":"N:1","descripcion":"Un territorio tiene varias campañas."},
+    {"de":"briefs","campo":"marca_id","a":"marcas","tipo":"N:1","descripcion":"Una marca arma varios briefs."},
+    {"de":"briefs","campo":"campana_id","a":"campanas","tipo":"N:1","opcional":true,"descripcion":"Una campaña agrupa varios briefs."},
+    {"de":"solicitudes","campo":"ubicacion_id","a":"ubicaciones","tipo":"N:1","opcional":true,"descripcion":"Dónde se pide, dentro de los territorios de la campaña."},
+    {"de":"precontratos","campo":"participante_id","a":"participantes_lista","tipo":"1:1","descripcion":"Cada influencer de una lista de pauta paga tiene un precontrato."},
+    {"de":"precontrato_items","campo":"precontrato_id","a":"precontratos","tipo":"N:1","descripcion":"Un precontrato incluye varios formatos."},
+    {"de":"precontrato_items","campo":"plataforma_id","a":"plataformas","tipo":"N:1","descripcion":"Una plataforma aparece en varios precontratos."},
+    {"de":"precontrato_items","campo":"formato_id","a":"formatos","tipo":"N:1","descripcion":"Un formato aparece en varios precontratos."},
+    {"de":"contratos","campo":"precontrato_id","a":"precontratos","tipo":"1:1","descripcion":"Al activar la lista, cada precontrato se vuelve contrato."},
+    {"de":"contratos","campo":"perfil_id","a":"perfiles_influencer","tipo":"N:1","descripcion":"Un influencer tiene varios contratos."},
+    {"de":"contratos","campo":"marca_id","a":"marcas","tipo":"N:1","descripcion":"Una marca tiene varios contratos."},
+    {"de":"entregables","campo":"contrato_id","a":"contratos","tipo":"N:1","descripcion":"Un contrato genera sus entregables mes a mes."},
+    {"de":"entregables","campo":"plataforma_id","a":"plataformas","tipo":"N:1","descripcion":"Una plataforma recibe varios entregables."},
+    {"de":"entregables","campo":"formato_id","a":"formatos","tipo":"N:1","descripcion":"Un formato aparece en varios entregables."},
+    {"de":"briefs","campo":"creado_por","a":"users","tipo":"N:1","descripcion":"Un usuario de marca arma varios briefs."},
+    {"de":"briefs","campo":"enviado_por","a":"users","tipo":"N:1","opcional":true,"descripcion":"Solo el Usuario y el Gerente de marca envían."},
+    {"de":"solicitud_archivos","campo":"subido_por","a":"users","tipo":"N:1","descripcion":"Un usuario sube varios archivos."},
+    {"de":"solicitud_eventos","campo":"usuario_id","a":"users","tipo":"N:1","descripcion":"Un usuario cambia el estado de varias solicitudes."},
+    {"de":"aprobaciones","campo":"usuario_id","a":"users","tipo":"N:1","descripcion":"Un usuario de marca aprueba o pide cambios."},
+    {"de":"colaboraciones_marca","campo":"persona_id","a":"personas","tipo":"N:1","descripcion":"PR registra varias colaboraciones por persona."}
+  ]
+}

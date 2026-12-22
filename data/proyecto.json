@@ -1,0 +1,47 @@
+{
+  "nombre": "NODO",
+  "etiqueta": "Discovery",
+  "lema": "La fase 2 de NODO, en un solo lugar.",
+  "texto": "Procesos, modelo de datos, prototipos y tablas del levantamiento, para revisarlos en equipo antes de construir.",
+  "objetivo": "Que todo el equipo vea el mismo levantamiento y dé su opinión antes de que se escriba código.",
+  "alcance": "La fase 2 amplía la fase 1. Suma roles por gestor, briefs y solicitudes, personas, medios, espacios, el catálogo interno, la pauta, los contratos y los correos, y convierte la wishlist en el plan de medios.",
+  "participantes": [],
+  "secciones": [
+    {
+      "id": "modelo",
+      "nombre": "Modelo de datos",
+      "estado": "propuesta",
+      "texto": "El ER completo, con un diagrama por módulo y una ficha por tabla."
+    },
+    {
+      "id": "hallazgos",
+      "nombre": "Hallazgos y decisiones",
+      "estado": "propuesta",
+      "texto": "Lo que ya se decidió, las preguntas abiertas y los datos por confirmar."
+    },
+    {
+      "id": "procesos",
+      "nombre": "Procesos",
+      "estado": "pendiente",
+      "texto": "Los diagramas de flujo, cada uno con su explicación."
+    },
+    {
+      "id": "prototipos",
+      "nombre": "Prototipos",
+      "estado": "pendiente",
+      "texto": "Las pantallas propuestas, para navegarlas aquí mismo."
+    },
+    {
+      "id": "plan",
+      "nombre": "Plan y funcionalidades",
+      "estado": "pendiente",
+      "texto": "El plan de trabajo de Avilatec, con fases y funcionalidades."
+    },
+    {
+      "id": "tablas",
+      "nombre": "Tablas del levantamiento",
+      "estado": "pendiente",
+      "texto": "Las tablas que se levantaron, con búsqueda y filtros."
+    }
+  ]
+}
