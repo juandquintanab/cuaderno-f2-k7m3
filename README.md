@@ -19,7 +19,8 @@ Después se abre `http://localhost:8000`. Con doble clic sobre `index.html` no f
 | `data/hallazgos.json` | Decisiones, preguntas abiertas y comparación entre fases |
 | `data/procesos.json` | Lista de procesos `{ id, titulo, explicacion, archivo }`. Cada diagrama es un texto Mermaid en `diagramas/` |
 | `data/prototipos.json` | Lista de pantallas `{ id, titulo, nota, versiones: [{ nombre, archivo }] }`. Cada pantalla es un HTML en `prototipos/` |
-| `data/plan.json` | `fases` `{ nombre, periodo, texto }` y `funcionalidades` `{ nombre, modulo, fase, estado, descripcion }` |
+| `data/plan.json` | Cronograma, pilares con sus entregables, adicionales, correcciones y cruce con el modelo. Aquí va vacío |
+| `data/alcance.json` | `version` y `secciones` `{ titulo, parrafos, puntos, porActualizar }` del documento de alcance |
 | `data/tablas.json` | Lista de tablas `{ id, titulo, texto, archivo, filtros }`. Cada tabla es un CSV en `data/` |
 
 Una sección sin datos se muestra en construcción.

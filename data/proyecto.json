@@ -20,6 +20,12 @@
       "texto": "Lo que ya se decidió, las preguntas abiertas y los datos por confirmar."
     },
     {
+      "id": "alcance",
+      "nombre": "Documento de alcance",
+      "estado": "pendiente",
+      "texto": "El documento de alcance vigente y lo que haya que actualizar."
+    },
+    {
       "id": "procesos",
       "nombre": "Procesos",
       "estado": "pendiente",
@@ -35,7 +41,7 @@
       "id": "plan",
       "nombre": "Plan y funcionalidades",
       "estado": "pendiente",
-      "texto": "El plan de trabajo de Avilatec, con fases y funcionalidades."
+      "texto": "El cronograma, las entregas y los pilares, cruzados con el modelo."
     },
     {
       "id": "tablas",

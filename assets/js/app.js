@@ -13,7 +13,7 @@
     return;
   }
   const ESTADO = { listo: ['ok', 'Listo'], propuesta: ['f2', 'Por revisar'], pendiente: ['nuevo', 'En construcción'] };
-  const CORTO = { modelo: 'Modelo de datos', hallazgos: 'Hallazgos', procesos: 'Procesos', prototipos: 'Prototipos', plan: 'Plan', tablas: 'Tablas' };
+  const CORTO = { modelo: 'Modelo de datos', hallazgos: 'Hallazgos', alcance: 'Alcance', procesos: 'Procesos', prototipos: 'Prototipos', plan: 'Plan', tablas: 'Tablas' };
   $('#nav').innerHTML = P.secciones.map((s) => `<a data-s="${s.id}" href="#${s.id}">${esc(CORTO[s.id] || s.nombre)}</a>`).join('');
   const est = (e) => `<span class="chip ${ESTADO[e][0]}">${ESTADO[e][1]}</span>`;
   const tono = (b) => `--tono:var(--tono-${b.tono});--lav:var(--lav-${b.tono})`;
@@ -32,8 +32,8 @@
     main.innerHTML = `
 <section class="heroe"><div class="heroe__c">
   <div><span class="rotulo">${esc(P.etiqueta)}</span><h1>${esc(P.nombre)}</h1><p class="lema">${esc(P.lema)}</p><p>${esc(P.texto)}</p>
-    <p class="botones"><a class="btn-1" href="#modelo">Ver modelo de datos</a><a class="btn-3" href="explorador/">Explorar ER</a></p></div>
-  <a class="cuadro" style="aspect-ratio:${mp.W + 40}/${mp.H + 40}" href="explorador/" aria-label="Abrir el explorador del ER"><svg viewBox="${vb}" role="img" aria-label="Mapa del ER con ${n.t} tablas en ${M.bandas.length} grupos">${mini.svg}</svg></a>
+    <p class="botones"><a class="btn-1" href="#modelo">Ver modelo de datos</a><a class="btn-3" href="explorador/index.html">Explorar ER</a></p></div>
+  <a class="cuadro" style="aspect-ratio:${mp.W + 40}/${mp.H + 40}" href="explorador/index.html" aria-label="Abrir el explorador del ER"><svg viewBox="${vb}" role="img" aria-label="Mapa del ER con ${n.t} tablas en ${M.bandas.length} grupos">${mini.svg}</svg></a>
 </div></section>
 <section class="franja"><div class="kpis">${kpi.map((k) => `<div class="kpi"><span class="campo-r">${k[1]}</span><b>${k[0]}</b><small>${k[2]}</small></div>`).join('')}</div></section>
 <section class="paseo" aria-label="Recorrido por el modelo"><div class="paseo__e"><div class="paseo__c">
@@ -83,7 +83,7 @@
   async function modelo(sub = 'diagramas', arg) {
     if (!SUB.some((s) => s[0] === sub)) sub = 'diagramas';
     main.innerHTML = `<section class="seccion">${cab('Modelo de datos', `La propuesta de ER de NODO consolidado. Son ${n.t} tablas en ${M.modulos.length} módulos, unidas por ${n.r} relaciones.`)}
-<nav class="pestanas" aria-label="Vistas del modelo">${SUB.map((s) => `<a href="#modelo/${s[0]}" ${s[0] === sub ? 'aria-current="page"' : ''}>${s[1]}</a>`).join('')}<a href="explorador/">Explorador completo</a></nav><div id="vista"></div></section>`;
+<nav class="pestanas" aria-label="Vistas del modelo">${SUB.map((s) => `<a href="#modelo/${s[0]}" ${s[0] === sub ? 'aria-current="page"' : ''}>${s[1]}</a>`).join('')}<a href="explorador/index.html">Explorador completo</a></nav><div id="vista"></div></section>`;
     await { diagramas, fichas, relaciones, fases }[sub]($('#vista'), arg);
   }
 
@@ -149,7 +149,7 @@
 <p><b>Módulo</b> ${esc(M.mod.get(e.modulo).nombre)} · <b>De dónde sale</b> ${esc(e.origen)}</p>
 <div class="tabla"><table><thead><tr><th>Campo</th><th>Tipo</th><th>Llave</th><th>Regla o significado</th></tr></thead><tbody>${e.campos.map((c) => `<tr><td class="n"><b>${esc(c.nombre)}</b>${c.nuevo ? ' <span class="chip nuevo">nuevo</span>' : ''}</td><td class="n">${esc(c.tipo)}</td><td>${c.llave ? `<span class="llave ${c.llave}">${c.llave}</span>` : ''}</td><td>${rico(c.descripcion)}</td></tr>`).join('')}</tbody></table></div>
 <div class="rel">${sal.length ? `<div><h4 class="rotulo">Apunta a</h4><ul>${sal.map((r) => `<li>${ftab(r.a)} por ${r.campo}. ${esc(r.descripcion)}</li>`).join('')}</ul></div>` : ''}${ent.length ? `<div><h4 class="rotulo">La usan</h4><ul>${ent.map((r) => `<li>${ftab(r.de)} por ${r.campo}. ${esc(r.descripcion)}</li>`).join('')}</ul></div>` : ''}</div>
-<p class="botones"><a class="btn-2" href="explorador/#${e.nombre}">Ver en el explorador</a><button class="btn-2" data-enlace="${e.nombre}">Copiar enlace</button></p></div>`;
+<p class="botones"><a class="btn-2" href="explorador/index.html#${e.nombre}">Ver en el explorador</a><button class="btn-2" data-enlace="${e.nombre}">Copiar enlace</button></p></div>`;
   function fichas(v, arg) {
     const sola = M.ent.get(arg), mo = M.mod.get(arg);
     const ops = (a) => a.map(([k, t]) => `<option value="${esc(k)}">${esc(t)}</option>`).join('');
@@ -220,11 +220,49 @@
     const p = L.find((x) => x.id === id) || L[0], i = Math.min(+ver || 0, p.versiones.length - 1), v = p.versiones[i];
     main.innerHTML = `<section class="seccion">${cab('Prototipos', 'Las pantallas propuestas. Se navegan aquí mismo.')}${elegir(L, p.id, 'prototipos')}<div class="barrita">${p.versiones.length > 1 ? p.versiones.map((x, j) => `<a class="btn-2" href="#prototipos/${p.id}/${j}" ${j === i ? 'aria-current="true"' : ''}>${esc(x.nombre)}</a>`).join('') : ''}<a class="btn-2 fin" href="${esc(v.archivo)}" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>${p.nota ? `<p>${rico(p.nota)}</p>` : ''}<iframe class="proto" title="${esc(p.titulo)}" src="${esc(v.archivo)}" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe></section>`;
   }
-  // data/plan.json: { fases: [{ nombre, periodo, texto }], funcionalidades: [{ nombre, modulo, fase, estado, descripcion }] }
-  async function plan() {
-    const L = await dato('plan'); if (!L.fases.length && !L.funcionalidades.length) return obra('plan');
-    main.innerHTML = `<section class="seccion">${cab('Plan y funcionalidades', 'El plan de trabajo de Avilatec.')}${L.fases.length ? `<div class="tarjeta"><h2>Fases</h2><div>${L.fases.map((f) => `<div class="fase"><b>${esc(f.periodo)}</b><div><h3>${esc(f.nombre)}</h3><p>${rico(f.texto)}</p></div></div>`).join('')}</div></div>` : ''}<div class="tarjeta"><h2>Funcionalidades</h2><div id="t"></div></div></section>`;
-    tabla($('#t'), [{ k: 'nombre', t: 'Funcionalidad', h: (f) => `<b>${esc(f.nombre)}</b>` }, { k: 'modulo', t: 'Módulo' }, { k: 'fase', t: 'Fase' }, { k: 'estado', t: 'Estado' }, { k: 'descripcion', t: 'Descripción' }], L.funcionalidades, ['modulo', 'fase', 'estado']);
+  // data/plan.json: { fuente, semanas, hitos, pilares: [{ requisitos }], adicionales, correcciones, fueraDeAlcance, sinRequisito }
+  const PV = [['cronograma', 'Cronograma y entregas'], ['pilares', 'Pilares y entregables'], ['cruce', 'Cruce con el modelo'], ['adicionales', 'Adicionales'], ['correcciones', 'Correcciones de Fase 1'], ['fuera', 'Fuera de alcance']];
+  const CR = { Cubierto: 'ok', Parcial: 'nuevo', 'Falta en el ER': 'falta' };
+  const chc = (c) => `<span class="chip ${CR[c]}">${c}</span>`;
+  const tabs = (t) => (t.length ? `<p class="chips">${t.map(ftab).join('')}</p>` : '');
+  async function plan(sub, arg) {
+    const L = await dato('plan'); if (!L.hitos.length) return obra('plan');
+    if (!PV.some((x) => x[0] === sub)) sub = 'cronograma';
+    main.innerHTML = `<section class="seccion">${cab('Plan y funcionalidades', `${L.fuente}. Las semanas se cuentan desde el arranque.`)}<nav class="pestanas" aria-label="Vistas del plan">${PV.map((x) => `<a href="#plan/${x[0]}" ${x[0] === sub ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</nav><div id="vista"></div></section>`;
+    ({ cronograma, pilares, cruce, adicionales, correcciones, fuera })[sub]($('#vista'), L, arg);
+  }
+  const pilar = (L, id) => L.pilares.find((p) => p.id === id);
+  function cronograma(v, L) {
+    const N = L.semanas, sem = (h) => h.hasta - h.desde + 1, col = (h) => `grid-column:${h.desde + 1}/${h.hasta + 2}`;
+    v.innerHTML = `<div class="tarjeta"><h2>Cronograma</h2><div class="gantt-w" tabindex="0" aria-label="Cronograma por semanas"><div class="gantt" style="--n:${N}"><span class="g-n"></span>${Array.from({ length: N }, (_, i) => `<span class="g-s">S${i + 1}</span>`).join('')}
+${L.hitos.map((h) => `<div class="g-f"><div class="g-n"><b>${esc(h.nombre)}</b><small>${esc(h.detalle)}</small></div><div class="g-b ${h.opcional ? 'op' : h.pilares ? '' : 'ap'}" style="${col(h)}"><span>${sem(h)} sem</span></div>${h.produccion ? `<div class="g-p" style="grid-column:${h.produccion + 1}/span 3">En producción</div>` : ''}</div>`).join('')}</div></div><p class="nota">${esc(L.notas.cronograma)}</p></div>
+<div class="entregas">${L.hitos.filter((h) => h.pilares).map((h) => `<article class="tarjeta"><span class="rotulo">Semanas ${h.desde} a ${h.hasta}</span><h2>${esc(h.nombre)}</h2>${h.pilares.map((id) => { const p = pilar(L, id); return `<div class="ent"><h3><a href="#plan/pilares/${id}">${p.codigo} · ${esc(p.nombre)}</a></h3><p>${esc(p.resumen)}</p><ul>${p.requisitos.filter((r) => r.entrega === h.nombre).map((r) => `<li>${esc(r.nombre)}</li>`).join('')}</ul></div>`; }).join('')}<p class="nota">${esc(h.nota)}</p></article>`).join('')}</div>`;
+  }
+  const req = (r) => `<article class="req"><header><span class="campo-r">${esc(r.id)} · ${esc(r.entrega)}</span>${chc(r.cruce)}</header><h3>${esc(r.nombre)}</h3><ul>${r.incluye.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${r.falta ? `<p class="hueco"><b>En el ER.</b> ${rico(r.falta)}</p>` : ''}${tabs(r.tablas)}</article>`;
+  function pilares(v, L, id) {
+    const p = pilar(L, id) || L.pilares[0];
+    v.innerHTML = `<div class="lista-m"><nav class="tarjeta indice plano" aria-label="Pilares">${L.pilares.map((x) => `<a href="#plan/pilares/${x.id}" ${x === p ? 'aria-current="true"' : ''}>${x.codigo} · ${esc(x.nombre)}<small>${x.requisitos.length}</small></a>`).join('')}</nav><div class="tarjeta"><h2>${p.codigo} · ${esc(p.nombre)}</h2><p>${esc(p.resumen)}</p><div class="reqs">${p.requisitos.map(req).join('')}</div></div></div>`;
+  }
+  function cruce(v, L) {
+    const R = L.pilares.flatMap((p) => p.requisitos.map((r) => ({ ...r, pilar: `${p.codigo} · ${p.nombre}` })));
+    v.innerHTML = `<div class="tarjeta"><h2>Lo que se va a ejecutar frente a lo que hay en el ER</h2><p>Primera lectura, para discutir en equipo. Compara cada entregable con las tablas del modelo.</p><div class="kpis k3">${Object.keys(CR).map((c) => `<div class="kpi"><span class="campo-r">${c}</span><b>${R.filter((r) => r.cruce === c).length}</b><small>de ${R.length} entregables</small></div>`).join('')}</div><div id="cz"></div></div>
+<div class="tarjeta"><h2>Lo que está en el ER y no aparece en la propuesta</h2><p>Se investigó y hay que analizarlo igual, aunque hoy ningún entregable lo cubra.</p><div class="rejilla">${L.sinRequisito.map((g) => `<article class="decision"><span class="chip ${g.estado[0] === 'F' ? 'falta' : 'nuevo'}">${esc(g.estado)}</span><h3>${esc(g.titulo)}</h3><p>${esc(g.texto)}</p>${tabs(g.tablas)}</article>`).join('')}</div></div>`;
+    tabla($('#cz'), [{ k: 'id', t: 'Código', h: (f) => `<b>${esc(f.id)}</b>` }, { k: 'nombre', t: 'Entregable' }, { k: 'pilar', t: 'Pilar' }, { k: 'entrega', t: 'Entrega' }, { k: 'cruce', t: 'Cruce', h: (f) => chc(f.cruce) }, { k: 'falta', t: 'Qué falta o hay que definir', h: (f) => rico(f.falta || '—') }], R, ['pilar', 'entrega', 'cruce']);
+  }
+  function adicionales(v, L) {
+    v.innerHTML = `<p>${esc(L.notas.adicionales)}</p>${L.adicionales.map((a) => `<div class="tarjeta"><span class="campo-r">${esc(a.codigo)} · ${esc(a.semanas)}</span><h2>${esc(a.nombre)}</h2><div class="rel"><div><h4 class="rotulo">Qué incluye</h4><ul>${a.incluye.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div><h4 class="rotulo">Por levantar</h4><ul>${a.levantar.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div><p class="hueco"><b>En el ER.</b> ${rico(a.falta)}</p>${tabs(a.tablas)}</div>`).join('')}`;
+  }
+  function correcciones(v, L) {
+    v.innerHTML = `<div class="tarjeta"><h2>Correcciones de Fase 1</h2><p>${esc(L.notas.correcciones)}</p><div id="cx"></div></div>`;
+    tabla($('#cx'), [{ k: 'n', t: 'N.º' }, { k: 'nombre', t: 'Corrección', h: (f) => `<b>${esc(f.nombre)}</b>` }, { k: 'ajuste', t: 'Qué se ajusta' }, { k: 'tt', t: 'Tablas', h: (f) => tabs(f.tablas) || '—' }], L.correcciones.map((c, i) => ({ ...c, n: i + 1, tt: c.tablas.join(' ') })));
+  }
+  function fuera(v, L) {
+    v.innerHTML = `<div class="tarjeta"><h2>Fuera de alcance</h2><p>Lo que la propuesta excluye de forma expresa.</p><ul class="lista-f">${L.fueraDeAlcance.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  }
+  // data/alcance.json: { version, secciones: [{ titulo, parrafos: [], puntos: [], porActualizar: "" }] }
+  async function alcance() {
+    const L = await dato('alcance'); if (!L.secciones.length) return obra('alcance');
+    main.innerHTML = `<section class="seccion">${cab('Documento de alcance', L.version)}${L.secciones.map((x) => `<div class="tarjeta"><h2>${esc(x.titulo)}</h2>${(x.parrafos || []).map((p) => `<p>${rico(p)}</p>`).join('')}${x.puntos?.length ? `<ul>${x.puntos.map((p) => `<li>${rico(p)}</li>`).join('')}</ul>` : ''}${x.porActualizar ? `<p class="hueco"><b>Por actualizar.</b> ${rico(x.porActualizar)}</p>` : ''}</div>`).join('')}</section>`;
   }
   function csv(t) {
     const f = [[]]; let c = '', q = false; t = t.replace(/^\uFEFF/, '');
@@ -241,7 +279,7 @@
   }
 
   /* ----------------------------------------------------------- rutas -- */
-  const RUTAS = { inicio, modelo, hallazgos, procesos, prototipos, plan, tablas };
+  const RUTAS = { inicio, modelo, hallazgos, procesos, prototipos, plan, tablas, alcance };
   let antes = null;
   async function ruta() {
     const [s, ...a] = decodeURIComponent(location.hash.slice(1)).split('/'), id = Object.hasOwn(RUTAS, s) ? s : 'inicio';
