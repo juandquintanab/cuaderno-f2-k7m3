@@ -214,11 +214,18 @@
     main.innerHTML = `<section class="seccion">${cab('Procesos', 'Un diagrama por proceso, con su explicación debajo.')}${elegir(L, p.id, 'procesos')}<div class="tarjeta"><h2>${esc(p.titulo)}</h2><div id="d"></div><p>${rico(p.explicacion)}</p></div></section>`;
     const d = $('#d'); await dibujar(d, await (await fetch(p.archivo, { cache: 'no-cache' })).text());
   }
-  // data/prototipos.json: [{ id, titulo, nota, versiones: [{ nombre, archivo: "prototipos/x.html" }] }]
+  // data/prototipos.json: [{ id, titulo, nota, requisitos: ["RF-2.02"], versiones: [{ nombre, archivo: "prototipos/x.html" }] }]
   async function prototipos(id, ver) {
     const L = await dato('prototipos'); if (!L.length) return obra('prototipos');
-    const p = L.find((x) => x.id === id) || L[0], i = Math.min(+ver || 0, p.versiones.length - 1), v = p.versiones[i];
-    main.innerHTML = `<section class="seccion">${cab('Prototipos', 'Las pantallas propuestas. Se navegan aquí mismo.')}${elegir(L, p.id, 'prototipos')}<div class="barrita">${p.versiones.length > 1 ? p.versiones.map((x, j) => `<a class="btn-2" href="#prototipos/${p.id}/${j}" ${j === i ? 'aria-current="true"' : ''}>${esc(x.nombre)}</a>`).join('') : ''}<a class="btn-2 fin" href="${esc(v.archivo)}" target="_blank" rel="noopener">Abrir en otra pestaña</a></div>${p.nota ? `<p>${rico(p.nota)}</p>` : ''}<iframe class="proto" title="${esc(p.titulo)}" src="${esc(v.archivo)}" sandbox="allow-scripts allow-forms allow-popups allow-modals"></iframe></section>`;
+    const plan = await dato('plan'), p = L.find((x) => x.id === id && x.versiones.length);
+    const rfs = (x) => (x.requisitos || []).map((c) => { const q = plan.pilares.find((k) => k.requisitos.some((r) => r.id === c)); return q ? `<a class="chip" href="#plan/pilares/${q.id}">${esc(c)}</a>` : `<span class="chip">${esc(c)}</span>`; }).join('');
+    if (!p) {
+      const hay = L.filter((x) => x.versiones.length).length;
+      main.innerHTML = `<section class="seccion">${cab('Prototipos', 'Cada botón abre las pantallas de un módulo, para navegarlas aquí mismo.')}<p>Mostrando <b>${hay}</b> de <b>${L.length}</b> prototipos</p><div class="tarjetas">${L.map((x) => { const v = x.versiones.length; return `<article class="tarjeta proto-c ${v ? '' : 'off'}"><span class="ic">${icono}</span><h3>${esc(x.titulo)}</h3><p>${rico(x.nota)}</p><p class="chips">${rfs(x)}</p>${v ? `<a class="btn-1" href="#prototipos/${x.id}">Abrir prototipo</a>` : '<span class="chip nuevo">Por recibir</span>'}</article>`; }).join('')}</div></section>`;
+      return;
+    }
+    const i = Math.min(+ver || 0, p.versiones.length - 1), v = p.versiones[i];
+    main.innerHTML = `<section class="seccion">${cab(p.titulo, p.nota)}<div class="barrita"><a class="btn-2" href="#prototipos">← Todos los prototipos</a>${p.versiones.length > 1 ? p.versiones.map((x, j) => `<a class="btn-2" href="#prototipos/${p.id}/${j}" ${j === i ? 'aria-current="true"' : ''}>${esc(x.nombre)}</a>`).join('') : ''}<span class="chips fin">${rfs(p)}</span></div><iframe class="proto" title="${esc(p.titulo)}" src="${esc(v.archivo)}" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>`;
   }
   // data/plan.json: { fuente, semanas, hitos, pilares: [{ requisitos }], adicionales, correcciones, fueraDeAlcance, sinRequisito }
   const PV = [['cronograma', 'Cronograma y entregas'], ['pilares', 'Pilares y entregables'], ['cruce', 'Cruce con el modelo'], ['adicionales', 'Adicionales'], ['correcciones', 'Correcciones de Fase 1'], ['fuera', 'Fuera de alcance']];
