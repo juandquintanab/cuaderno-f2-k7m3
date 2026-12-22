@@ -38,22 +38,37 @@
   {
     "id": "perfil-marca",
     "titulo": "Perfil de marca",
-    "nota": "Los datos de cada marca, que llenan la marca y sus gestores.",
+    "nota": "Los datos de cada marca en seis secciones, su edición y cómo se usan en el Brief.",
     "requisitos": [],
-    "versiones": []
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "archivo": "prototipos/perfil.html"
+      }
+    ]
   },
   {
     "id": "planes",
     "titulo": "Planes de campaña",
-    "nota": "El armador de planes que hoy vive en Apps Script. Va con datos ficticios.",
+    "nota": "El armador que hoy vive en Apps Script, con campañas, pauta, envíos, métricas y catálogo.",
     "requisitos": [],
-    "versiones": []
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "archivo": "prototipos/planes.html"
+      }
+    ]
   },
   {
     "id": "periodistas",
     "titulo": "Periodistas",
-    "nota": "El directorio que hoy vive en Apps Script. Va con datos ficticios.",
+    "nota": "El directorio que hoy vive en Apps Script, con fichas, plantillas, listas y calidad de datos.",
     "requisitos": [],
-    "versiones": []
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "archivo": "prototipos/periodistas.html"
+      }
+    ]
   }
 ]
