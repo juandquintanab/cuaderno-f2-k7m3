@@ -1,23 +1,21 @@
 /* explorador.js: el ER completo en un mapa. Se arrastra, se acerca y se sigue cada relación. */
 (async function () {
   'use strict';
-  const { esc, rico, plano, json, preparar, mapa, camino, CAB, FILA } = ND;
+  const { esc, rico, plano, json, preparar, mapa, camino, patas, caja, porDestino } = ND;
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
   let M; try { M = preparar(await json('../data/modelo.json')); } catch { $('#pista').textContent = 'No se pudieron leer los datos. El sitio se abre con un servidor local, como dice el README.'; return; }
   const cv = $('#cv'), vp = $('#vp'), rot = $('#rot'), panel = $('#panel');
-  let G, v = { x: 0, y: 0, k: 1 }, sel = null, completa = false;
+  let G, v = { x: 0, y: 0, k: 1 }, sel = null, completa = true;
   $('#meta').textContent = `${M.entidades.length} tablas · ${M.relaciones.length} relaciones`;
   $('#hl').innerHTML = '<option value="">Sin resaltar</option>' + `<optgroup label="Fase"><option value="f:1">Fase 1</option><option value="f:2">Fase 2</option><option value="n:">Campos nuevos en fase 1</option><option value="p:">Relaciones entre fases</option></optgroup><optgroup label="Módulo">${M.modulos.map((m) => `<option value="m:${m.id}">${esc(m.nombre)}</option>`).join('')}</optgroup><optgroup label="De dónde sale">${[...new Set(M.entidades.map((e) => e.origen))].sort().map((o) => `<option value="o:${esc(o)}">${esc(o)}</option>`).join('')}</optgroup>`;
 
-  const pata = (x, y, s, muchos) => (muchos ? `M${x + 12 * s} ${y}L${x} ${y - 6}M${x + 12 * s} ${y}L${x} ${y + 6}` : `M${x + 7 * s} ${y - 6}v12`);
   function dibujar() {
     G = mapa(M, completa);
     const t = (b) => `var(--tono-${b.tono})`, l = (b) => `var(--lav-${b.tono})`;
     vp.innerHTML = G.bandas.map((B) => `<rect y="${B.y}" width="${B.w}" height="${B.h}" rx="10" fill="${l(B.b)}" fill-opacity=".6" stroke="${t(B.b)}" stroke-width="2.5"/>`).join('')
       + G.marcos.map((f) => `<g class="marco" data-m="${f.mo.id}"><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="8" fill="${l(f.b)}" stroke="${t(f.b)}" stroke-width="1.5"/></g>`).join('')
-      + M.relaciones.map((r) => { const c = camino(G, r), cz = M.ent.get(r.de).modulo !== M.ent.get(r.a).modulo; r.c = r.puente ? 'puente' : cz ? 'cruza' : 'dentro'; return `<path class="rl ${cz ? 'cruza' : 'dentro'} ${r.puente ? 'puente' : ''} ${r.opcional ? 'op' : ''}" data-r="${r.i}" d="${c.d}"/><path class="rl ${cz ? 'cruza' : 'dentro'} ${r.puente ? 'puente' : ''}" data-r="${r.i}" d="${pata(c.x1, c.y1, c.s1, r.tipo !== '1:1')}${pata(c.x2, c.y2, c.s2)}"/>`; }).join('')
-      + [...G.cajas.values()].map(({ e, b, x, y, w, h }) => `<g class="caja" tabindex="-1" data-t="${e.nombre}" transform="translate(${x} ${y})"><rect width="${w}" height="${h}" rx="7" fill="${e.fase === 1 && !completa ? 'var(--navy-900)' : '#fff'}" stroke="${e.fase === 1 ? 'var(--navy-900)' : t(b)}" stroke-width="2"/><path d="${completa ? `M1 ${CAB - 1}V8a7 7 0 0 1 7-7H${w - 8}a7 7 0 0 1 7 7V${CAB - 1}Z` : ''}" fill="${e.fase === 1 ? 'var(--navy-900)' : l(b)}"/><text class="tt" x="12" y="26" font-size="${e.nombre.length > 24 ? 12.5 : 15.5}" ${e.fase === 1 ? 'style="fill:#fff"' : ''}>${e.nombre}</text>`
-        + (completa ? `<g class="campo">${e.campos.map((c, i) => { const cy = CAB + i * FILA; return `<g>${c.nuevo ? `<rect x="2" y="${cy + 2}" width="${w - 4}" height="${FILA}" fill="var(--yellow-500)" fill-opacity=".22"/>` : ''}<text x="10" y="${cy + 18}" font-size="10.5" font-weight="700">${c.llave || ''}</text><text x="32" y="${cy + 18}" font-size="14" ${c.llave ? 'font-weight="650"' : ''}>${esc(c.nombre)}</text><text x="${w - 8}" y="${cy + 18}" font-size="12" text-anchor="end" opacity=".65">${esc(c.tipo)}</text></g>`; }).join('')}</g>` : '') + '</g>').join('');
+      + porDestino([...M.relaciones].sort((x, y) => G.dentro.has(x.i) - G.dentro.has(y.i))).map((g) => g.filter((r) => G.dentro.has(r.i)).map((r) => `<path class="halo" style="stroke:${l(M.bandaDe(M.ent.get(r.de)))}" data-r="${r.i}" d="${camino(G, r).d}"/>`).join('') + g.map((r) => { const c = camino(G, r), cz = !G.dentro.has(r.i), k = `rl ${cz ? 'cruza' : 'dentro'} ${r.puente ? 'puente' : ''}`; r.c = r.puente ? 'puente' : cz ? 'cruza' : 'dentro'; return `<path class="${k} ${r.opcional ? 'op' : ''}" data-r="${r.i}" d="${c.d}"/><path class="${k}" data-r="${r.i}" d="${patas(r, c)}"/>`; }).join('')).join('')
+      + [...G.cajas.values()].map((c) => caja(c, completa)).join('');
     rot.innerHTML = G.bandas.map((B, i) => `<span class="b" data-b="${i}" style="--tono:${t(B.b)};--lav:${l(B.b)}">${esc(B.b.nombre)}</span>`).join('') + G.marcos.map((f, i) => `<span data-f="${i}" style="--tono:${t(f.b)}">${esc(f.mo.nombre)}</span>`).join('');
     lineas();
   }
@@ -50,7 +48,7 @@
     $$('.caja').forEach((c) => c.classList.toggle('on', !!tablas?.has(c.dataset.t)));
     $$('.rl').forEach((p) => p.classList.toggle('on', !!rels?.has(+p.dataset.r)));
   }
-  function lineas() { const s = Object.fromEntries($$('[data-l]').map((i) => [i.dataset.l, i.checked])); $$('.rl').forEach((p) => { p.style.display = s[M.relaciones[p.dataset.r].c] ? '' : 'none'; }); }
+  function lineas() { const s = Object.fromEntries($$('[data-l]').map((i) => [i.dataset.l, i.checked])); $$('.rl,.halo').forEach((p) => { p.style.display = s[M.relaciones[p.dataset.r].c] ? '' : 'none'; }); }
   function elegir(t, vuela = true) {
     const e = M.ent.get(t); if (!e) return; sel = t; $('#hl').value = ''; usado();
     const rs = M.relaciones.filter((r) => r.de === t || r.a === t);
@@ -60,7 +58,7 @@
     const sal = rs.filter((r) => r.de === t), ent = rs.filter((r) => r.a === t && r.de !== t);
     panel.innerHTML = `<button class="btn x" aria-label="Cerrar">✕</button><p class="chips"><span class="chip f${e.fase}">Fase ${e.fase}</span><span class="chip">${esc(M.mod.get(e.modulo).nombre)}</span></p><h2>${t}</h2><p>${esc(e.descripcion)}</p><p><b>De dónde sale</b> ${esc(e.origen)}</p><p><a class="btn-2" href="../index.html#modelo/fichas/${t}">Abrir ficha</a></p><div><h3 class="rotulo">Campos</h3><ul>${e.campos.map((c) => `<li>${c.llave ? `<span class="llave ${c.llave}">${c.llave}</span> ` : ''}<b>${esc(c.nombre)}</b> · ${esc(c.tipo)}${c.nuevo ? ' <span class="chip nuevo">nuevo</span>' : ''}<small>${rico(c.descripcion)}</small></li>`).join('')}</ul></div>${sal.length ? `<div><h3 class="rotulo">Apunta a</h3><ul>${sal.map((r) => li(r, r.a)).join('')}</ul></div>` : ''}${ent.length ? `<div><h3 class="rotulo">La usan</h3><ul>${ent.map((r) => li(r, r.de)).join('')}</ul></div>` : ''}`;
     panel.hidden = false; panel.scrollTop = 0; history.replaceState(null, '', '#' + t);
-    if (vuela) { const c = G.cajas.get(t), m = 260; volar(c.x - m, c.y - m, c.w + 2 * m, c.h + 2 * m, 1.1); }
+    if (vuela) { const c = G.cajas.get(t), m = 200; volar(c.x - m * 1.5, c.y - m / 2, c.w + 3 * m, c.h + m, 1.1); }
   }
   function limpiar() { sel = null; panel.hidden = true; $('#hl').value = ''; foco(null); $$('.caja.sel').forEach((c) => c.classList.remove('sel')); history.replaceState(null, '', location.pathname); }
   const verModulo = (id) => { const f = G.marcos.find((x) => x.mo.id === id); volar(f.x - 30, f.y - 30, f.w + 60, f.h + 60, 1.3); };
@@ -109,5 +107,6 @@
 
   await document.fonts.ready; dibujar();
   { const r = cv.getBoundingClientRect(), k = Math.min(r.width / (G.W + 60), r.height / (G.H + 60)); v = { k, x: (r.width - G.W * k) / 2, y: (r.height - G.H * k) / 2 }; poner(); }
-  if (location.hash) elegir(decodeURIComponent(location.hash.slice(1)));
+  const abre = (h) => (h.startsWith('m-') ? ($('#hl').value = 'm:' + h.slice(2), $('#hl').onchange({ target: $('#hl') })) : elegir(h));
+  if (location.hash) abre(decodeURIComponent(location.hash.slice(1)));
 })();

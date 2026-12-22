@@ -120,24 +120,41 @@
     const ajuste = () => poner(Math.min(1.1, (L.clientWidth - 32) / v.width, Math.max(.45, (innerHeight * .74 - 32) / v.height)));
     ajuste(); if (z < .62) { poner(.62); L.scrollLeft = (L.scrollWidth - L.clientWidth) / 2; }
     $$('[data-z]', el).forEach((b) => (b.onclick = () => (+b.dataset.z ? poner(z * (b.dataset.z > 0 ? 1.25 : .8)) : ajuste())));
-    let a = null, mov = false;
-    L.onpointerdown = (e) => { mov = false; if (e.pointerType === 'mouse' && !e.button) a = [e.clientX, e.clientY, L.scrollLeft, L.scrollTop]; };
-    L.onpointermove = (e) => { if (!a) return; if (Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 4) { mov = true; L.classList.add('arrastra'); } L.scrollLeft = a[2] - e.clientX + a[0]; L.scrollTop = a[3] - e.clientY + a[1]; };
-    L.onpointerup = L.onpointerleave = () => { a = null; L.classList.remove('arrastra'); };
-    L.onclick = (e) => { const g = e.target.closest('.node'); if (!g || mov) return; const t = M.entidades.find((x) => new RegExp(`entity-${x.nombre}-\\d+$`).test(g.id)); if (t) location.hash = `#modelo/fichas/${t.nombre}`; };
+    arrastrar(L);
   }
   async function copiar(t, b) { const v = b.textContent; try { await navigator.clipboard.writeText(t); b.textContent = 'Copiado'; } catch { b.textContent = 'No se pudo copiar'; } setTimeout(() => (b.textContent = v), 1600); }
 
-  const indice = (act, ruta) => `<nav class="tarjeta indice" aria-label="Módulos">${M.bandas.map((b) => `<h4>${esc(b.nombre)}</h4>${M.modulos.filter((m) => m.banda === b.id).map((m) => `<a style="${tono(b)}" href="#modelo/${ruta}/${m.id}" ${m.id === act ? 'aria-current="true"' : ''}>${esc(m.nombre)}<small>${M.entidades.filter((e) => e.modulo === m.id).length}</small></a>`).join('')}`).join('')}</nav>`;
-  let conCampos = false;
-  async function diagramas(v, id) {
-    const mo = M.mod.get(id) || M.mod.get('personas'), b = M.ban.get(mo.banda);
-    const propias = new Set(M.entidades.filter((e) => e.modulo === mo.id).map((e) => e.nombre));
-    const fuera = [...new Set(M.relaciones.filter((r) => propias.has(r.de) && !propias.has(r.a)).map((r) => r.a))];
-    v.innerHTML = `<div class="lista-m">${indice(mo.id, 'diagramas')}<div class="tarjeta tono" style="${tono(b)}"><h2>${esc(mo.nombre)}</h2><p>${esc(mo.descripcion)}. Al tocar una tabla se abre su ficha.${fuera.length ? ` Las tablas sin campos son de otros módulos.` : ''}</p><div id="d"></div></div></div>`;
-    const pinta = async () => { await dibujar($('#d'), textoER(mo, conCampos), `<button class="btn-2" id="cc" aria-pressed="${conCampos}">Todos los campos</button>`); const c = $('#cc'); if (c) c.onclick = () => { conCampos = !conCampos; pinta(); }; };
-    // El botón debe servir aunque el dibujo siga en curso.
-    await pinta();
+  let conCampos = true;
+  const selector = (act) => `<nav class="tarjeta modsel" aria-label="Módulos">${M.bandas.map((b) => `<div style="${tono(b)}"><h4>${esc(b.nombre)}</h4>${M.modulos.filter((m) => m.banda === b.id).map((m) => `<a href="#modelo/diagramas/${m.id}" ${m.id === act ? 'aria-current="true"' : ''}>${esc(m.nombre)}<small>${M.entidades.filter((e) => e.modulo === m.id).length}</small></a>`).join('')}</div>`).join('')}</nav>`;
+  function diagramas(v, id) {
+    const mo = M.mod.get(id) || M.mod.get('personas');
+    v.innerHTML = `${selector(mo.id)}<div class="tarjeta"><div class="cabeza m0"><div><h2>${esc(mo.nombre)}</h2><p>${esc(mo.descripcion)}. Al pasar sobre una tabla se resaltan sus relaciones, y al tocarla se abre su ficha.</p></div></div>
+<div class="barrita"><button class="btn-2" data-z=".8" aria-label="Alejar">−</button><button class="btn-2" data-z="1.25" aria-label="Acercar">+</button><button class="btn-2" data-z="0">Ajustar</button><button class="btn-2" id="cc"></button><a class="btn-2" href="explorador/index.html#m-${mo.id}">Ver en el ER completo</a><button class="btn-2 fin" id="cop">Copiar como Mermaid</button></div>
+<div class="lienzo er" tabindex="0" role="application" aria-label="Diagrama de ${esc(mo.nombre)}"></div>
+<ul class="leyenda"><li><i class="l-f2" style="${tono(M.ban.get(mo.banda))}"></i>Fase 2</li><li><i class="l-f1"></i>Fase 1</li><li><i class="l-fu"></i>De otro módulo</li><li><i class="l-nu"></i>Campo nuevo</li><li><i class="l-li"></i>Obligatoria</li><li><i class="l-op"></i>Opcional</li></ul></div>`;
+    const L = $('.er', v); let z = 1, D;
+    const poner = (q) => { z = Math.min(2, Math.max(.2, q)); const s = $('svg', L); s.setAttribute('width', D.w * z); s.setAttribute('height', D.h * z); };
+    const ajuste = () => poner(Math.min(1.1, (L.clientWidth - 34) / D.w));
+    const pinta = () => {
+      D = ND.diagrama(M, mo, conCampos); L.innerHTML = `<svg viewBox="0 0 ${D.w} ${D.h}">${D.svg}</svg>`; $('#cc').textContent = conCampos ? 'Ver solo nombres' : 'Ver todos los campos';
+      ajuste(); if (z < .62) { poner(.62); L.scrollLeft = (L.scrollWidth - L.clientWidth) / 2; }
+    };
+    pinta();
+    $('#cc').onclick = () => { conCampos = !conCampos; pinta(); };
+    $('#cop').onclick = (e) => copiar(textoER(mo, true), e.target);
+    $$('[data-z]', v).forEach((b) => (b.onclick = () => (+b.dataset.z ? poner(z * b.dataset.z) : ajuste())));
+    const mov = arrastrar(L);
+    const marca = (t) => { L.classList.toggle('foco', !!t); const on = new Set([t]); $$('.rl2', L).forEach((g) => { const si = g.dataset.de === t || g.dataset.a === t; g.classList.toggle('on', si); if (si) on.add(g.dataset.de).add(g.dataset.a); }); $$('.caja', L).forEach((c) => c.classList.toggle('on', on.has(c.dataset.t))); };
+    L.onmouseover = (e) => { const c = e.target.closest('.caja'); marca(c?.dataset.t); }; L.onmouseleave = () => marca();
+    L.onclick = (e) => { const c = e.target.closest('.caja'); if (c && !mov()) location.hash = `#modelo/fichas/${c.dataset.t}`; };
+  }
+  function arrastrar(L) {
+    let a = null, mov = false;
+    L.onpointerdown = (e) => { mov = false; if (e.pointerType === 'mouse' && !e.button) a = [e.clientX, e.clientY, L.scrollLeft, L.scrollTop]; };
+    L.onpointermove = (e) => { if (!a) return; if (Math.hypot(e.clientX - a[0], e.clientY - a[1]) > 4) { mov = true; L.classList.add('arrastra'); } L.scrollLeft = a[2] - e.clientX + a[0]; L.scrollTop = a[3] - e.clientY + a[1]; };
+    L.onpointerup = L.onpointercancel = () => { a = null; L.classList.remove('arrastra'); };
+    L.addEventListener('pointerleave', () => { a = null; L.classList.remove('arrastra'); });
+    return () => mov;
   }
 
   const nomTipo = (r) => `${r.tipo === '1:1' ? 'Uno a uno' : 'Uno a muchos'}${r.opcional ? ', opcional' : ''}`;
@@ -225,7 +242,15 @@
       return;
     }
     const i = Math.min(+ver || 0, p.versiones.length - 1), v = p.versiones[i];
-    main.innerHTML = `<section class="seccion">${cab(p.titulo, p.nota)}<div class="barrita"><a class="btn-2" href="#prototipos">← Todos los prototipos</a>${p.versiones.length > 1 ? p.versiones.map((x, j) => `<a class="btn-2" href="#prototipos/${p.id}/${j}" ${j === i ? 'aria-current="true"' : ''}>${esc(x.nombre)}</a>`).join('') : ''}<span class="chips fin">${rfs(p)}</span></div><iframe class="proto" title="${esc(p.titulo)}" src="${esc(v.archivo)}" sandbox="allow-scripts allow-forms allow-modals"></iframe></section>`;
+    main.innerHTML = `<section class="seccion">${cab(p.titulo, p.nota)}<div class="barrita"><a class="btn-2" href="#prototipos">← Todos los prototipos</a>${p.versiones.length > 1 ? p.versiones.map((x, j) => `<a class="btn-2" href="#prototipos/${p.id}/${j}" ${j === i ? 'aria-current="true"' : ''}>${esc(x.nombre)}</a>`).join('') : ''}<button class="btn-2 fin" id="pc">Pantalla completa</button></div><div class="marco-p"><iframe title="${esc(p.titulo)}" src="${esc(v.archivo)}" sandbox="allow-scripts allow-forms allow-modals"></iframe><button class="btn-1 salir">Salir de pantalla completa</button></div><p class="chips">${rfs(p)}</p></section>`;
+    const mp = $('.marco-p'), fr = $('iframe', mp), BASE = 1360;
+    // Los prototipos son de escritorio: se dibujan a su ancho y se escalan para que quepan completos.
+    const medir = () => { if (!mp.clientWidth) return; const k = Math.min(1, mp.clientWidth / BASE); fr.style.width = mp.clientWidth / k + 'px'; fr.style.height = mp.clientHeight / k + 'px'; fr.style.transform = `scale(${k})`; };
+    const ro = new ResizeObserver(medir); ro.observe(mp); medir();
+    const lleno = (v) => { mp.classList.toggle('lleno', v); document.body.style.overflow = v ? 'hidden' : ''; medir(); };
+    const tecla = (e) => e.key === 'Escape' && lleno(false);
+    $('#pc').onclick = () => lleno(true); $('.salir', mp).onclick = () => lleno(false); addEventListener('keydown', tecla);
+    quitar = () => { ro.disconnect(); removeEventListener('keydown', tecla); document.body.style.overflow = ''; };
   }
   // data/plan.json: { fuente, semanas, hitos, pilares: [{ requisitos }], adicionales, correcciones, fueraDeAlcance, sinRequisito }
   const PV = [['cronograma', 'Cronograma y entregas'], ['pilares', 'Pilares y entregables'], ['cruce', 'Cruce con el modelo'], ['adicionales', 'Adicionales'], ['correcciones', 'Correcciones de Fase 1'], ['fuera', 'Fuera de alcance']];
