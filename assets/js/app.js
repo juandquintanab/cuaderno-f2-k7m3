@@ -28,14 +28,14 @@
     const mini = miniatura(M), { M: mp } = mini;
     const vb = `-20 -20 ${mp.W + 40} ${mp.H + 40}`;
     const H = await dato('hallazgos');
-    const kpi = [[n.t, 'Tablas', `${n.f1} de fase 1 y ${n.t - n.f1} nuevas`, 'blue'], [n.r, 'Relaciones', `${n.p} unen las dos fases`, 'green'], [M.modulos.length, 'Módulos', `En ${M.bandas.length} grupos`, 'yellow'], [H.preguntas.length, 'Preguntas abiertas', 'Por responder en equipo', 'red']];
+    const kpi = [[n.t, 'Tablas', `${n.f1} de fase 1 y ${n.t - n.f1} nuevas`], [n.r, 'Relaciones', `${n.p} unen las dos fases`], [M.modulos.length, 'Módulos', `En ${M.bandas.length} grupos`], [H.preguntas.length, 'Preguntas abiertas', 'Por responder en equipo']];
     main.innerHTML = `
 <section class="heroe"><div class="heroe__c">
   <div><span class="rotulo">${esc(P.etiqueta)}</span><h1>${esc(P.nombre)}</h1><p class="lema">${esc(P.lema)}</p><p>${esc(P.texto)}</p>
     <p class="botones"><a class="btn-1" href="#modelo">Ver modelo de datos</a><a class="btn-3" href="explorador/">Explorar ER</a></p></div>
   <a class="cuadro" style="aspect-ratio:${mp.W + 40}/${mp.H + 40}" href="explorador/" aria-label="Abrir el explorador del ER"><svg viewBox="${vb}" role="img" aria-label="Mapa del ER con ${n.t} tablas en ${M.bandas.length} grupos">${mini.svg}</svg></a>
 </div></section>
-<section class="franja"><div class="kpis">${kpi.map((k) => `<div class="kpi" style="--c:var(--${k[3]}-500)"><span class="campo-r">${k[1]}</span><b>${k[0]}</b><small>${k[2]}</small></div>`).join('')}</div></section>
+<section class="franja"><div class="kpis">${kpi.map((k) => `<div class="kpi"><span class="campo-r">${k[1]}</span><b>${k[0]}</b><small>${k[2]}</small></div>`).join('')}</div></section>
 <section class="paseo" aria-label="Recorrido por el modelo"><div class="paseo__e"><div class="paseo__c">
     <div class="intro"><span class="rotulo">Recorrido por el modelo</span><h2>Un modelo, dos fases</h2></div>
     <div class="paradas">${M.bandas.map((b, i) => `<article class="tarjeta tono parada" data-i="${i}" style="${tono(b)}"><h3>${esc(b.nombre)}</h3><p>${esc(b.texto)}</p><p class="chips">${M.modulos.filter((m) => m.banda === b.id).map((m) => `<a class="chip" href="#modelo/diagramas/${m.id}">${esc(m.nombre)}</a>`).join('')}</p></article>`).join('')}</div>

@@ -21,7 +21,7 @@ code { font: 600 .86em var(--font-mono); background: var(--blue-50); color: var(
 .vacio { color: var(--slate-500); }
 .tarjeta { background: var(--white); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 24px; }
 .tarjeta > * + * { margin-top: 12px; }
-.tarjeta h2 { font-size: 24px; } .tarjeta.tono { border-top: 4px solid var(--tono); }
+.tarjeta h2 { font-size: 24px; }
 .btn-1, .btn-2, .btn-3 { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 18px; border-radius: var(--radius-md); border: 1px solid transparent; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background var(--dur-micro) var(--ease-standard), transform var(--dur-micro); }
 .btn-1 { background: var(--blue-600); color: var(--white); } .btn-1:hover { background: var(--blue-700); }
 .btn-2 { background: var(--white); color: var(--fg-1); border-color: var(--border-strong); min-height: 40px; font-size: 14px; padding: 6px 14px; } .btn-2:hover { background: var(--slate-100); }
@@ -55,7 +55,7 @@ a.chip:hover { background: var(--blue-100); }
 .heroe .cuadro { padding: 8px; border: 0; }
 @media (max-width: 900px) { .heroe__c { grid-template-columns: minmax(0, 1fr); } .heroe { padding-top: calc(var(--barra) + 32px); } }
 .franja { padding: 0 var(--gutter); margin-top: -64px; position: relative; } .kpis { max-width: var(--ancho); margin: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.kpi { background: var(--white); border: 1px solid var(--border-default); border-top: 4px solid var(--c); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 20px 24px; } .kpi b { display: block; font-size: 38px; line-height: 1.2; } .kpi small { font-size: 14px; }
+.kpi { background: var(--white); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-md); padding: 20px 24px; } .kpi b { display: block; font-size: 38px; line-height: 1.2; } .kpi small { font-size: 14px; }
 @media (max-width: 767px) { .kpis { grid-template-columns: 1fr 1fr; gap: 12px; } .kpi { padding: 16px; } }
 
 /* Recorrido */
@@ -94,7 +94,7 @@ td { padding: 11px 16px; vertical-align: top; border-top: 1px solid var(--border
 .barrita { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .barrita .fin { margin-left: auto; } .barrita + * { margin-top: 12px; }
 .lienzo { overflow: auto; max-height: 74vh; background: var(--slate-50); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 16px; cursor: grab; } .lienzo.arrastra { cursor: grabbing; user-select: none; } .lienzo svg { display: block; margin: auto; max-width: none !important; } .lienzo .node { cursor: pointer; }
 pre { margin: 0; overflow: auto; max-height: 60vh; background: var(--navy-900); color: var(--slate-100); padding: 16px; border-radius: var(--radius-lg); font: 13px/1.5 var(--font-mono); }
-.fichas { display: grid; gap: 8px; } .ficha { background: var(--white); border: 1px solid var(--border-default); border-left: 4px solid var(--tono); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); scroll-margin-top: calc(var(--barra) + 16px); }
+.fichas { display: grid; gap: 8px; } .ficha { background: var(--white); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); scroll-margin-top: calc(var(--barra) + 16px); }
 .ficha summary { cursor: pointer; padding: 14px 20px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; list-style: none; border-radius: var(--radius-lg); } .ficha summary::-webkit-details-marker { display: none; } .ficha summary:hover, .ficha[open] summary { background: var(--slate-50); } .ficha summary b { font-size: 18px; overflow-wrap: anywhere; } .ficha summary p { grid-column: 1 / -1; font-size: 14px; } .ficha[open] summary { border-bottom: 1px solid var(--border-default); border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .ficha__c { padding: 20px; display: grid; gap: 20px; } .rel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px 32px; font-size: 14px; } .rel ul { margin: 8px 0 0; padding: 0; list-style: none; } .rel li { padding: 6px 0; border-top: 1px solid var(--border-default); }
 .llave { font: 700 11px/1 var(--font-mono); padding: 4px 6px; border-radius: 4px; border: 1px solid var(--slate-300); color: var(--fg-1); } .llave.PK { background: var(--navy-900); border-color: var(--navy-900); color: var(--white); }
