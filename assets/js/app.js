@@ -260,7 +260,7 @@
   async function plan(sub, arg) {
     const L = await dato('plan'); if (!L.hitos.length) return obra('plan');
     if (!PV.some((x) => x[0] === sub)) sub = 'cronograma';
-    main.innerHTML = `<section class="seccion">${cab('Plan y funcionalidades', `${L.fuente}. Las semanas se cuentan desde el arranque.`)}<nav class="pestanas" aria-label="Vistas del plan">${PV.map((x) => `<a href="#plan/${x[0]}" ${x[0] === sub ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</nav><div id="vista"></div></section>`;
+    main.innerHTML = `<section class="seccion">${cab('Plan y funcionalidades', `${L.fuente ? `${L.fuente}. ` : ''}Las semanas se cuentan desde el arranque.`)}<nav class="pestanas" aria-label="Vistas del plan">${PV.map((x) => `<a href="#plan/${x[0]}" ${x[0] === sub ? 'aria-current="page"' : ''}>${x[1]}</a>`).join('')}</nav><div id="vista"></div></section>`;
     ({ cronograma, pilares, cruce, adicionales, correcciones, fuera })[sub]($('#vista'), L, arg);
   }
   const pilar = (L, id) => L.pilares.find((p) => p.id === id);
@@ -278,7 +278,7 @@ ${L.hitos.map((h) => `<div class="g-f"><div class="g-n"><b>${esc(h.nombre)}</b><
   function cruce(v, L) {
     const R = L.pilares.flatMap((p) => p.requisitos.map((r) => ({ ...r, pilar: `${p.codigo} · ${p.nombre}` })));
     v.innerHTML = `<div class="tarjeta"><h2>Lo que se va a ejecutar frente a lo que hay en el ER</h2><p>Primera lectura, para discutir en equipo. Compara cada entregable con las tablas del modelo.</p><div class="kpis k3">${Object.keys(CR).map((c) => `<div class="kpi"><span class="campo-r">${c}</span><b>${R.filter((r) => r.cruce === c).length}</b><small>de ${R.length} entregables</small></div>`).join('')}</div><div id="cz"></div></div>
-<div class="tarjeta"><h2>Lo que está en el ER y no aparece en la propuesta</h2><p>Se investigó y hay que analizarlo igual, aunque hoy ningún entregable lo cubra.</p><div class="rejilla">${L.sinRequisito.map((g) => `<article class="decision"><span class="chip ${g.estado[0] === 'F' ? 'falta' : 'nuevo'}">${esc(g.estado)}</span><h3>${esc(g.titulo)}</h3><p>${esc(g.texto)}</p>${tabs(g.tablas)}</article>`).join('')}</div></div>`;
+<div class="tarjeta"><h2>Lo que está en el ER y no aparece en el plan</h2><p>Se investigó y hay que analizarlo igual, aunque hoy ningún entregable lo cubra.</p><div class="rejilla">${L.sinRequisito.map((g) => `<article class="decision"><span class="chip ${g.estado[0] === 'F' ? 'falta' : 'nuevo'}">${esc(g.estado)}</span><h3>${esc(g.titulo)}</h3><p>${esc(g.texto)}</p>${tabs(g.tablas)}</article>`).join('')}</div></div>`;
     tabla($('#cz'), [{ k: 'id', t: 'Código', h: (f) => `<b>${esc(f.id)}</b>` }, { k: 'nombre', t: 'Entregable' }, { k: 'pilar', t: 'Pilar' }, { k: 'entrega', t: 'Entrega' }, { k: 'cruce', t: 'Cruce', h: (f) => chc(f.cruce) }, { k: 'falta', t: 'Qué falta o hay que definir', h: (f) => rico(f.falta || '—') }], R, ['pilar', 'entrega', 'cruce']);
   }
   function adicionales(v, L) {
@@ -289,7 +289,7 @@ ${L.hitos.map((h) => `<div class="g-f"><div class="g-n"><b>${esc(h.nombre)}</b><
     tabla($('#cx'), [{ k: 'n', t: 'N.º' }, { k: 'nombre', t: 'Corrección', h: (f) => `<b>${esc(f.nombre)}</b>` }, { k: 'ajuste', t: 'Qué se ajusta' }, { k: 'tt', t: 'Tablas', h: (f) => tabs(f.tablas) || '—' }], L.correcciones.map((c, i) => ({ ...c, n: i + 1, tt: c.tablas.join(' ') })));
   }
   function fuera(v, L) {
-    v.innerHTML = `<div class="tarjeta"><h2>Fuera de alcance</h2><p>Lo que la propuesta excluye de forma expresa.</p><ul class="lista-f">${L.fueraDeAlcance.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    v.innerHTML = `<div class="tarjeta"><h2>Fuera de alcance</h2><p>Lo que el plan excluye de forma expresa.</p><ul class="lista-f">${L.fueraDeAlcance.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
   }
   // data/alcance.json: { version, secciones: [{ titulo, parrafos: [], puntos: [], porActualizar: "" }] }
   async function alcance() {
