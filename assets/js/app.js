@@ -314,7 +314,7 @@ ${L.hitos.map((h) => `<div class="g-f"><div class="g-n"><b>${esc(h.nombre)}</b><
   const RUTAS = { inicio, modelo, hallazgos, procesos, prototipos, plan, tablas, alcance };
   let antes = null;
   async function ruta() {
-    const [s, ...a] = decodeURIComponent(location.hash.slice(1)).split('/'), id = Object.hasOwn(RUTAS, s) ? s : 'inicio';
+    const [s, ...a] = decodeURIComponent(location.hash.slice(1)).split('/'), id = P.secciones.some((x) => x.id === s) ? s : 'inicio';
     quitar(); quitar = () => {};
     $$('#nav a').forEach((x) => { if (x.dataset.s === id) { x.setAttribute('aria-current', 'page'); x.scrollIntoView({ block: 'nearest', inline: 'center' }); } else x.removeAttribute('aria-current'); });
     document.title = id === 'inicio' ? 'NODO · Discovery' : `${P.secciones.find((x) => x.id === id).nombre} · NODO`;

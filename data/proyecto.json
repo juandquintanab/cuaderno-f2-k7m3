@@ -34,14 +34,8 @@
     {
       "id": "prototipos",
       "nombre": "Prototipos",
-      "estado": "pendiente",
+      "estado": "propuesta",
       "texto": "Las pantallas propuestas, para navegarlas aquí mismo."
-    },
-    {
-      "id": "plan",
-      "nombre": "Plan y funcionalidades",
-      "estado": "pendiente",
-      "texto": "El cronograma, las entregas y los pilares, cruzados con el modelo."
     },
     {
       "id": "tablas",

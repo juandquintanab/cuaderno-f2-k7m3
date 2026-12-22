@@ -1,1 +1,59 @@
-[]
+[
+  {
+    "id": "brief",
+    "titulo": "Brief maestro",
+    "nota": "La marca crea campañas y arma su brief. También trae la bandeja del gestor y la vista de administración.",
+    "requisitos": [],
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "archivo": "prototipos/brief.html"
+      }
+    ]
+  },
+  {
+    "id": "personas-listas",
+    "titulo": "Personas, listas y contratos",
+    "nota": "La base de personas, las listas por solicitud, los precontratos y los contratos de influencers. Se ve como gestor o como marca.",
+    "requisitos": [],
+    "versiones": [
+      {
+        "nombre": "Versión 3",
+        "archivo": "prototipos/personas.html"
+      }
+    ]
+  },
+  {
+    "id": "motivos-testigos",
+    "titulo": "Motivos y testigos",
+    "nota": "Los medios contratados, el arte que se ve en cada uno y la prueba de que está montado. Se ve como marca, gestor o proveedor.",
+    "requisitos": [],
+    "versiones": [
+      {
+        "nombre": "Versión 1",
+        "archivo": "prototipos/motivos.html"
+      }
+    ]
+  },
+  {
+    "id": "perfil-marca",
+    "titulo": "Perfil de marca",
+    "nota": "Los datos de cada marca, que llenan la marca y sus gestores.",
+    "requisitos": [],
+    "versiones": []
+  },
+  {
+    "id": "planes",
+    "titulo": "Planes de campaña",
+    "nota": "El armador de planes que hoy vive en Apps Script. Va con datos ficticios.",
+    "requisitos": [],
+    "versiones": []
+  },
+  {
+    "id": "periodistas",
+    "titulo": "Periodistas",
+    "nota": "El directorio que hoy vive en Apps Script. Va con datos ficticios.",
+    "requisitos": [],
+    "versiones": []
+  }
+]
