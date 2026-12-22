@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#00264D">
+<title>Explorador del ER · NODO</title>
+<link rel="icon" href="../assets/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/tokens.css">
+<link rel="stylesheet" href="../assets/css/base.css">
+<link rel="stylesheet" href="../assets/css/explorador.css">
+</head>
+<body>
+<header class="ex-barra">
+  <a class="marca" href="../#modelo" aria-label="Volver a NODO Discovery"><img src="../assets/logo-blanco-ep.png" alt="Empresas Polar"><span>← Discovery</span></a>
+  <h1>Explorador del ER</h1><p id="meta"></p>
+  <div class="busca"><label class="sr" for="q">Buscar una tabla o un campo</label><input id="q" type="search" placeholder="Buscar tabla o campo" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="res" aria-autocomplete="list"><kbd aria-hidden="true">/</kbd><ul id="res" role="listbox" hidden></ul></div>
+  <select id="hl" aria-label="Resaltar"></select>
+  <details class="menu"><summary class="btn">Líneas</summary><div class="pop"><label><input type="checkbox" data-l="dentro" checked> Dentro de un módulo</label><label><input type="checkbox" data-l="cruza" checked> Entre módulos</label><label><input type="checkbox" data-l="puente" checked> Entre fases</label></div></details>
+  <div class="seg" role="group" aria-label="Detalle de las tablas"><button data-d="0" aria-pressed="true">Compacta</button><button data-d="1" aria-pressed="false">Completa</button></div>
+</header>
+<main id="esc">
+  <svg id="cv" role="application" tabindex="0" aria-label="Mapa del ER. Se mueve arrastrando y se acerca con la rueda."><g id="vp"></g></svg>
+  <div id="rot" aria-hidden="true"></div>
+  <p class="pista" id="pista">Buscar una tabla o tocar un módulo para acercarse. Se mueve arrastrando y el zoom va con la rueda.</p>
+  <div class="muelle"><div class="zoom"><button class="btn" data-z=".7" aria-label="Alejar">−</button><button class="btn" data-z="1.4" aria-label="Acercar">+</button><button class="btn" data-z="0">Ajustar</button></div>
+    <details class="ley"><summary class="btn">Leyenda</summary><ul>
+      <li><svg viewBox="0 0 34 14"><rect x="1" y="1" width="32" height="12" rx="3" fill="#fff" stroke="var(--blue-500)" stroke-width="2"/></svg>Tabla de fase 2</li>
+      <li><svg viewBox="0 0 34 14"><rect x="1" y="1" width="32" height="12" rx="3" fill="var(--navy-900)"/></svg>Tabla de fase 1</li>
+      <li><svg viewBox="0 0 34 14"><path d="M1 7h32" stroke="var(--navy-900)" stroke-width="2"/></svg>Relación obligatoria</li>
+      <li><svg viewBox="0 0 34 14"><path d="M1 7h32" stroke="var(--navy-900)" stroke-width="2" stroke-dasharray="5 4"/></svg>Relación opcional</li>
+      <li><svg viewBox="0 0 34 14"><path d="M1 7h32" stroke="var(--blue-500)" stroke-width="2.5"/></svg>Relación entre fases</li>
+      <li><svg viewBox="0 0 34 14"><path d="M2 7h30M20 7l12-6M20 7l12 6" stroke="var(--navy-900)" stroke-width="2" fill="none"/></svg>Lado de muchos</li></ul></details></div>
+  <aside id="panel" aria-live="polite" hidden></aside>
+</main>
+<script src="../assets/js/comun.js"></script>
+<script src="../assets/js/explorador.js"></script>
+</body>
+</html>
